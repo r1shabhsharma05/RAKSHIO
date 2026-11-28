@@ -1,0 +1,55 @@
+
+============================
+Hi, looks like you are running TensorFlow.js in Node.js. To speed things up dramatically, install our node backend, visit https://github.com/tensorflow/tfjs-node for more details. 
+============================
+100.0% OK   [spam] (upi-fraud) Aapke account se 5000 rupay kat gaye hain, turant is link par click karke verify
+ 52.5% MISS [spam] (otp-scam) Turant OTP batao, warna account band ho jayega
+ 26.7% MISS [spam] (fake-customer-care) Main bank customer care se bol raha hoon, refund ke liye AnyDesk app install kar
+ 55.8% MISS [spam] (phishing-link) KYC update karein, link par click karein
+  3.9% MISS [spam] (kyc-scam) Dear customer, aapki KYC expire ho gayi hai, turant link par click karke update 
+ 91.3% OK   [spam] (refund-scam) Aapka refund 2499 rupay pending hai, paise wapas pane ke liye UPI PIN daalein au
+100.0% OK   [spam] (investment-scam) Telegram group join karein, guaranteed double paisa, pehle 5000 deposit karein a
+ 98.1% OK   [spam] (sim-swap) Aapka SIM block ho gaya hai, turant nayi SIM activate karne ke liye OTP bata dei
+ 74.4% OK   [spam] (qr-scam) Payment receive karne ke liye ye QR scan karein aur UPI PIN daalein, paisa turan
+  0.0% MISS [spam] (job-scam) Work from home job, roz 3000 kamayein, join karne ke liye pehle 999 registration
+100.0% OK   [spam] (loan-app-scam) Pre-approved loan 50000 turant milega, pehle 1500 processing fee bhar dein, docu
+100.0% OK   [spam] (attempted-fraud) Aapko 10000 ka prize mila hai, claim karne ke liye link par click karein aur det
+ 97.6% OK   [spam] (digital-arrest) Video call par CBI officer bol raha hoon, aap digital arrest me hain, giraftari 
+  0.7% MISS [spam] (remote-access) Main bank support se hoon, aapke phone me virus hai, AnyDesk install karein aur 
+  3.4% MISS [spam] (courier-scam) Aapka parcel customs par ruka hai, delivery ke liye 499 fee is link par bhar dei
+ 99.6% OK   [spam] (lottery-scam) Badhaai ho, aapne 25 lakh ki lottery jeeti hai, prize pane ke liye 5000 processi
+  2.8% MISS [spam] (electricity-scam) Aaj raat 9 baje aapki bijli kaat di jayegi, connection bachane ke liye turant li
+100.0% OK   [spam] (matrimonial-scam) Shaadi se pehle gift bhej dijiye, rishta pakka karne ke liye 10000 bhej dein, ma
+ 65.3% OK   [spam] (romance-scam) Emergency hai jaan, hospital me hoon, abhi 20000 bhej do, baad me sab bataunga, 
+  1.4% MISS [spam] (tech-support-scam) Aapke computer me virus hai, turant is number par call karein, technician aapki 
+ 99.1% OK   [spam] (sextortion-scam) Tumhari video mere paas hai, 50000 nahi bheje to video sabko bhej dunga, turant 
+100.0% OK   [spam] (card-reward-scam) Aapke card ke reward points expire ho rahe hain, redeem karne ke liye link par c
+ 98.2% OK   [spam] (olx-buyer-scam) Main aapka samaan kharidna chahta hoon, payment bhej diya hai, pehle 1 rupay bhe
+ 99.3% OK   [spam] (upi-collect-scam) Maine aapko payment bheja hai, UPI app me collect request approve karein, paisa 
+  0.2% MISS [spam] (delivery-fee-scam) Aapka address galat hai, parcel deliver karne ke liye 25 rupay fee bhar kar addr
+ 99.8% OK   [spam] (crypto-scam) Crypto me guaranteed profit, trading app download karein, pehle 10000 deposit ka
+100.0% OK   [spam] (visa-scam) Visa guarantee bina interview ke, pehle processing fee bharo, phir embassy fee a
+ 99.5% OK   [spam] (rental-scam) Bazaar se bahut sasta flat, turant 5000 token bharo, owner bahar hai, pehle toke
+ 99.7% OK   [spam] (gift-card-scam) Main police se bol raha hoon, case band karne ke liye gift card kharid kar uska 
+ 46.1% MISS [spam] (task-scam) Video like karo paise kamao, premium task ke liye pehle 2000 deposit bharo, Tele
+100.0% OK   [spam] (scholarship-scam) Aapko scholarship mil gayi hai, paise pane ke liye 1000 processing fee bharo aur
+ 99.2% OK   [spam] (travel-scam) Saste flight ticket aaj hi book karo, payment ke baad ticket milega, ye offer si
+ 31.8% OK   [ham] (shield-example-safe) Your OTP is 482913. Do not share it with anyone.
+  0.8% OK   [ham] (hand-written-safe) Mummy, khana kha liya, ghar aa raha hoon, 10 minute me pahunch jaunga
+ 44.0% OK   [ham] (hand-written-safe) Bhai, kal subah 9 baje milte hain, chai peete hain
+  0.3% OK   [ham] (hand-written-safe) Aaj office me meeting 3 baje hai, report bhej di hai, check kar lena
+  0.4% OK   [ham] (hand-written-safe) Happy birthday Ramesh, party kab de rahe ho
+ 79.4% MISS [ham] (hand-written-safe) Train 10 minute late hai, station par milte hain
+ 83.9% MISS [ham] (hand-written-safe) Maine sabzi le li hai, ghar par roti bana lena
+  0.0% OK   [ham] (hand-written-safe) Kal exam hai, raat ko jaldi so jana, all the best
+  0.5% OK   [ham] (hand-written-safe) Dost, wo kitab wapas kar de, kal chahiye
+  0.9% OK   [ham] (hand-written-safe) Aaj mausam achha hai, shaam ko park chalte hain
+ 98.6% MISS [ham] (hand-written-safe) Doctor ne kaha dawai time par lena, kal phir checkup hai
+ 84.2% MISS [ham] (hand-written-safe) Paise mil gaye, dhanyavaad bhai, kal milte hain
+  0.2% OK   [ham] (hand-written-safe) Mummy ne kaha ghar jaldi aana, khana taiyaar hai
+ 98.1% MISS [ham] (hand-written-safe) Aapka order deliver ho gaya hai, dhanyavaad
+ 38.9% OK   [ham] (hand-written-safe) Kal cricket match hai, 4 baje ground par aa jana
+ 47.9% OK   [ham] (hand-written-safe) Beti ki fees bhar di hai, receipt mil gayi hai
+
+HINGLISH PROBE n=48 (spam 32, ham 16) threshold=0.65
+accuracy 66.7% precision 80.8% recall 65.6% (TP 21 FP 5 TN 11 FN 11)

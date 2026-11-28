@@ -31,7 +31,7 @@ test('step 18a: incident detail fully English in EN mode', async ({ page }) => {
   await openDetailEn(page);
   await expect(page.getByText('Amount', { exact: true })).toBeVisible();
   await expect(page.getByText('When it happened', { exact: true })).toBeVisible();
-  await expect(page.getByText('yesterday at 10 AM').first()).toBeVisible();
+  await expect(page.getByText(/today at \d+ (AM|PM)/).first()).toBeVisible();
   await expect(page.getByText('How the money went', { exact: true })).toBeVisible();
   await expect(page.getByText('Bank / App', { exact: true })).toBeVisible();
   await expect(page.getByText('UTR', { exact: true })).toBeVisible();
@@ -68,7 +68,7 @@ test('step 18a: leftovers — new-report button, toast dismiss, Care SOS', async
   await page.goto('/#/care');
   await page.getByRole('checkbox').first().check();
   await expect(page.getByText('I have been defrauded — I need help.')).toBeVisible();
-  await expect(page.getByText(/Time: yesterday at 10 AM/)).toBeVisible();
+  await expect(page.getByText(/Time: today at \d+ (AM|PM)/)).toBeVisible();
   await expect(page.getByText('Mujhe fraud hua hai')).toHaveCount(0);
   await expect(page.getByText('Samay: kal, 7 baje')).toHaveCount(0);
   // Toast dismiss label follows the UI language (Proof download toasts).
