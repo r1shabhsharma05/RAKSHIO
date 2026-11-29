@@ -36,5 +36,29 @@ jobs:
       # The live probe targets the deployed Vercel site, not the build
       # under test, and rewrites tests/live-e2e-report.md on every run,
       # so it is excluded here. It is run by hand against the live site.
+      #
+      # --reporter=list,github: the github reporter turns each failing
+      # test into a check-run annotation, so the failing test names are
+      # readable from the API without admin log access. Run #1 failed
+      # with only "exit code 1" visible and no downloadable log, which
+      # is why this is here.
+      #
+      # --retries=1: run #1 did NOT reproduce locally under Node 24 or
+      # Node 20 (144/144 green twice), so the failure was a runner-side
+      # transient, not a deterministic test bug. One retry lets a flaky
+      # test pass on retry while a real regression still fails the job;
+      # retried tests are reported as flaky, never silently green.
+      # Local runs stay strict (no retries in playwright.config.ts).
       - name: Playwright dashboard suite
-        run: npx playwright test --grep-invert "live e2e probe"
+        run: npx playwright test --reporter=list,github --retries=1 --grep-invert "live e2e probe"
+
+      # On failure, keep the traces/screenshots Playwright retained so
+      # the failure can be diagnosed from the run page. The config keeps
+      # traces only on failure (trace: 'retain-on-failure').
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-evidence
+          path: test-results/
+          retention-days: 7
