@@ -12,7 +12,10 @@ function read(rel: string): string {
 describe('PWA service worker', () => {
   it('public/sw.js exists with a versioned cache and lifecycle handlers', () => {
     const sw = read('../public/sw.js');
-    expect(sw).toContain('rakshio-v');
+    // Step 24: the cache name is generated per build (timestamp + model
+    // hash) — it must be a real version, never the template placeholder.
+    expect(sw).toMatch(/rakshio-\d{12}-[0-9a-f]{8}/);
+    expect(sw).not.toContain('__RAKSHIO_CACHE_VERSION__');
     expect(sw).toContain("addEventListener('install'");
     expect(sw).toContain("addEventListener('activate'");
     expect(sw).toContain("addEventListener('fetch'");
@@ -27,6 +30,12 @@ describe('PWA service worker', () => {
     // and cache.add() stores no-Origin requests, so a plain match returns
     // null for CORS asset requests even when the bundle is cached.
     expect(sw).toContain('ignoreVary: true');
+    // Step 24: the template keeps the placeholders the generator fills
+    // in — if either is gone, the build silently ships an unversioned
+    // worker or an unprecached model.
+    const template = read('../scripts/sw.template.js');
+    expect(template).toContain('__RAKSHIO_CACHE_VERSION__');
+    expect(template).toContain('__DIST_ASSETS__');
   });
 
   it('main.tsx registers /sw.js in production only', () => {

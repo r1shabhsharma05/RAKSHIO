@@ -3,6 +3,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
 import { speak, stopSpeaking, CALM_RATE } from '../voice/VoiceAdapter';
 import { MicIcon } from './shared';
+import { loadAck } from '../engines/ack/ack';
 import { useDashboard } from '../state/dashboardStore';
 import { t } from '../i18n';
 
@@ -98,6 +99,25 @@ export function PanicScreen({
 }) {
   const lang = useDashboard((s) => s.settings.language);
   const [calmVisible, setCalmVisible] = useState(showCalm);
+  // Step 24 — WhatsApp proof-pack share: only when an incident already
+  // exists (a returning victim). The link carries a TEXT summary only —
+  // a wa.me link cannot attach a file, and the note on screen says so.
+  // The PDF itself downloads from Proof Pack. No number is pre-filled:
+  // wa.me/?text= opens the share sheet so the victim picks the contact.
+  const activeIncident = useDashboard((s) => s.active());
+  const ack = loadAck();
+  const shareText = activeIncident
+    ? [
+        'Mere saath fraud hua hai. RAKSHIO proof pack ka summary:',
+        activeIncident.amount != null ? `Rashi: Rs ${activeIncident.amount.toLocaleString('en-IN')}` : '',
+        activeIncident.bank ? `Bank: ${activeIncident.bank}` : '',
+        activeIncident.method ? `Tareeka: ${activeIncident.method}` : '',
+        activeIncident.fraudAtDisplay ? `Kab: ${activeIncident.fraudAtDisplay}` : '',
+        ack ? `1930 Ack: ${ack.ackNumber}` : '',
+        '1930 par call karein aur cybercrime.gov.in par complaint karein. Poora PDF Proof Pack se milega.',
+      ].filter(Boolean).join(' ')
+    : '';
+  const shareLink = shareText ? `https://wa.me/?text=${encodeURIComponent(shareText)}` : '';
 
   return (
     <>
@@ -124,6 +144,14 @@ export function PanicScreen({
         <Button label={t(lang, 'panicCall1930Btn')} variant="destructive" size="lg" width="100%" href="tel:1930" onClick={onCall1930} />
         <p className="note">{t(lang, 'panicEmergencyNote')}</p>
       </section>
+
+      {activeIncident && shareLink && (
+        <section className="rk-card" aria-label={t(lang, 'panicShareTitle')}>
+          <h2>{t(lang, 'panicShareTitle')}</h2>
+          <a className="rk-primary-btn" href={shareLink} target="_blank" rel="noreferrer">{t(lang, 'panicShareBtn')}</a>
+          <p className="note">{t(lang, 'panicShareNote')}</p>
+        </section>
+      )}
 
       <label className="caregiver-toggle">
         <input type="checkbox" checked={caregiver} onChange={(e) => onCaregiverChange(e.target.checked)} />

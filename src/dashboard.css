@@ -481,3 +481,18 @@ select.db-input { appearance: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Step 24 — 60-second demo progress bar (Judge page). Plain bar, no
+   animation library: width is set inline from the timer. */
+.db-progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--db-border, #262626);
+  overflow: hidden;
+  margin: 12px 0;
+}
+.db-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--db-accent, #3159e8);
+}

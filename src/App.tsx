@@ -69,25 +69,11 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, []);
 
-  // Step 21 (T3/D3): warm the Shield model chunk on first idle too, so the
-  // first Shield check doesn't wait on the ~808 KB model + ~1.1 MB TF.js.
-  // The rules verdict stays instant and is never gated on the model — this
-  // only prefetches the chunk so the model score arrives with the verdict.
-  // Errors are swallowed: offline or a failed fetch just means the model
-  // loads on first check, as before.
-  useEffect(() => {
-    const warm = () => {
-      import('./engines/shield/mlModel')
-        .then((m) => m.loadShieldModel().catch(() => undefined))
-        .catch(() => undefined);
-    };
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(warm, { timeout: 5000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const t = window.setTimeout(warm, 3000);
-    return () => window.clearTimeout(t);
-  }, []);
+  // Step 24: the old idle warm (Step 21 T3/D3) downloaded the ~1.1 MB
+  // TF.js chunk + the ~808 KB model on EVERY visit, idle or not — that
+  // was the heavy first load. Removed: the model now loads only when a
+  // Shield check actually runs (dynamic import in Shield.tsx), and the
+  // rules verdict never waits for it. Route-chunk prefetch above stays.
 
   return (
     <HashRouter>

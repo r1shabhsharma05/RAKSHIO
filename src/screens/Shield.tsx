@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { analyzeShield, type ShieldVerdict } from '../engines/shield/shield';
-import { loadShieldModel, modelWarning, type ShieldModelMeta } from '../engines/shield/mlModel';
+import { modelWarning, type ShieldModelMeta } from '../engines/shield/mlModelPure';
 import { guideForShieldRule } from '../engines/guide/guide';
 import { useDashboard } from '../state/dashboardStore';
 import { t } from '../i18n';
@@ -29,12 +29,14 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
   const [mlMeta, setMlMeta] = useState<ShieldModelMeta | null>(null);
   const [mlLoading, setMlLoading] = useState(false);
 
-  // Lazy-load the TF.js model on first check (never on page load).
+  // Lazy-load the TF.js model on first check (never on page load, never
+  // on idle — Step 24: the old idle warm downloaded ~1.9 MB on every
+  // visit; the model loads only when a check actually runs).
   function runModel(t: string) {
     setMlLoading(true);
     setMlScore(null);
     setMlCoverage(null);
-    loadShieldModel().then(async (m) => {
+    import('../engines/shield/mlModel').then(({ loadShieldModel }) => loadShieldModel()).then(async (m) => {
       if (!m) { setMlLoading(false); return; }
       setMlMeta(m.meta);
       const score = await m.predict(t);
@@ -45,7 +47,7 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
       // Step 21 (T3): hand the model result up so the Home tile can say
       // the rules and the model disagree — not only inside Shield.
       onModel?.(score, coverage);
-    });
+    }).catch(() => setMlLoading(false));
   }
 
   function analyze() {

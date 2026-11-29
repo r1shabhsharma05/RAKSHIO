@@ -56,6 +56,12 @@ export async function listEvidence(incidentId: string): Promise<EvidenceRecord[]
   return db.evidence.where('incidentId').equals(incidentId).sortBy('capturedAt');
 }
 
+// Step 24: total evidence rows across ALL incidents (Judge impact
+// dashboard) — a plain Dexie count, no per-incident walk.
+export async function countAllEvidence(): Promise<number> {
+  return db.evidence.count();
+}
+
 // Step 20 (B4): evidence saved under OTHER incidents, so the Vault/Proof
 // screens can say where it is instead of showing a bare "0".
 export async function countOtherEvidence(incidentId: string): Promise<{ count: number; incidentId: string | null }> {

@@ -1,12 +1,48 @@
-// RAKSHIO offline shell. Plain JS, no build step — it is served as-is
-// from public/. Bump CACHE on every deploy; the old cache is deleted on
-// activate, and the running page keeps the old worker until reload, so an
-// update can never break the panic path mid-session.
-// Step 19 (A9): skipWaiting + clients.claim — without them the worker only
-// takes control after a real reload, so an offline reload on the very
-// first visit served a blank page.
-const CACHE = 'rakshio-v3';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/rakshio-bg.jpg'];
+// RAKSHIO offline shell — TEMPLATE. scripts/build-sw.mjs generates
+// public/sw.js from this file at build time, replacing
+// rakshio-202611290728-862d91a5 with a per-build version (build timestamp +
+// model hash), so the cache name changes automatically on every deploy
+// and the old cache is deleted on activate. Never edit public/sw.js by
+// hand — edit this template. The running page keeps the old worker until
+// reload, so an update can never break the panic path mid-session.
+// Step 19 (A9): skipWaiting + clients.claim — without them the worker
+// only takes control after a real reload, so an offline reload on the
+// very first visit served a blank page.
+const CACHE = 'rakshio-202611290728-862d91a5';
+const SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon.svg',
+  '/rakshio-bg.jpg',
+  // Step 24: the Shield model + the Devanagari PDF fonts are precached
+  // on install, so Shield and the Proof PDF work offline on a fresh
+  // install — before this, the model was only cached after Shield had
+  // been opened once, and the fonts only after the first PDF.
+  '/ml/shield-model/model.json',
+  // Step 24: the TF.js chunk is precached too — its hashed name is only
+  // known after vite build, so build-sw.mjs replaces this placeholder
+  // with every hashed asset in dist/assets (immutable files). Without
+  // it, Shield's model could not load offline on a fresh install.
+  '/assets/Care-BiHdfnxh.js',
+  '/assets/IncidentsPage-BDAGy4R8.js',
+  '/assets/Proof-B4sud7wc.js',
+  '/assets/Tooltip-q_1hZ2n8.js',
+  '/assets/Vault-Cj-av2r6.js',
+  '/assets/browser-DcT3a5wL.js',
+  '/assets/dist-G7pyjjAD.js',
+  '/assets/index-BEclfqjM.js',
+  '/assets/index-Cr7tgZeS.css',
+  '/assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2',
+  '/assets/manrope-greek-wght-normal-DL7QRZyv.woff2',
+  '/assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2',
+  '/assets/manrope-latin-wght-normal-DHIcAJRg.woff2',
+  '/assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2',
+  '/assets/mlModel-DeBZqdIs.js',
+  '/assets/proofpack-CEPuOsoE.js',
+  '/fonts/NotoSansDevanagari-subset.ttf',
+  '/fonts/NotoSansDevanagari-Bold-subset.ttf',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));

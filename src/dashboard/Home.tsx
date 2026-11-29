@@ -30,7 +30,7 @@ import { deadlineStatuses, formatDurationLang, orderActions } from '../engines/o
 // Home pulls them in on demand with dynamic imports, same as the lazy screens.
 import type { EvidenceRecord } from '../engines/evidence/vault';
 import { loadAck } from '../engines/ack/ack';
-import { modelWarning } from '../engines/shield/mlModel';
+import { modelWarning } from '../engines/shield/mlModelPure';
 import { loadBankRef } from '../engines/banks/banks';
 import { formatINR, fraudTypeLabel } from '../screens/shared';
 import { STATUS_KEY } from '../state/incidents';
