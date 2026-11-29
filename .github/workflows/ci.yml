@@ -1,0 +1,40 @@
+# RAKSHIO CI — build + unit tests + Playwright dashboard suite.
+# Runs on push and pull_request to main. No badges are claimed anywhere
+# for results this workflow does not produce.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+
+      - name: Unit tests (vitest)
+        run: npm run test
+
+      - name: Install Playwright chromium
+        run: npx playwright install --with-deps chromium
+
+      # The live probe targets the deployed Vercel site, not the build
+      # under test, and rewrites tests/live-e2e-report.md on every run,
+      # so it is excluded here. It is run by hand against the live site.
+      - name: Playwright dashboard suite
+        run: npx playwright test --grep-invert "live e2e probe"
