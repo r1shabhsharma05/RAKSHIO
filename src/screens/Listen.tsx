@@ -39,9 +39,10 @@ export function ListenScreen({
   const [elapsed, setElapsed] = useState(0);
   const [perm, setPerm] = useState<'pending' | 'granted' | 'denied' | 'unavailable' | 'unsupported'>('pending');
   const [hasMeter, setHasMeter] = useState(false);
-  const [errorKind, setErrorKind] = useState<'network' | 'no-mic' | 'other' | null>(null);
+  const [errorKind, setErrorKind] = useState<'network' | 'no-mic' | 'aborted' | 'language-not-supported' | 'other' | null>(null);
+  const [errorRaw, setErrorRaw] = useState<string | null>(null);
+  const [permRaw, setPermRaw] = useState<string | null>(null);
   const [silent, setSilent] = useState(false);
-  const [emptyStop, setEmptyStop] = useState(false);
   const [text, setText] = useState('');
   const [attempt, setAttempt] = useState(0);
   const finalRef = useRef('');
@@ -58,6 +59,8 @@ export function ListenScreen({
     let silentTimer = 0;
     setPerm('pending');
     setErrorKind(null);
+    setErrorRaw(null);
+    setPermRaw(null);
     setSilent(false);
     setHasMeter(false);
     heardRef.current = false;
@@ -83,6 +86,7 @@ export function ListenScreen({
       }
       if (!access.ok) {
         setPerm(access.reason);
+        setPermRaw(access.raw ?? null);
         return;
       }
       setPerm('granted');
@@ -100,15 +104,17 @@ export function ListenScreen({
           window.clearTimeout(silentTimer);
           onInterim(t);
         },
-        onError: (kind) => {
+        onError: (kind, raw) => {
           if (kind === 'denied') setPerm('denied');
-          else if (kind === 'network') setErrorKind('network');
-          else if (kind === 'no-mic') setErrorKind('no-mic');
+          else if (kind === 'network') { setErrorKind('network'); setErrorRaw(raw ?? null); }
+          else if (kind === 'no-mic') { setErrorKind('no-mic'); setErrorRaw(raw ?? null); }
+          else if (kind === 'aborted') { setErrorKind('aborted'); setErrorRaw(raw ?? null); }
+          else if (kind === 'language-not-supported') { setErrorKind('language-not-supported'); setErrorRaw(raw ?? null); }
           else if (kind === 'no-speech') {
             // Recognition reports no-speech on its own short clock; the UI
             // shows the guidance only on the 15s window below, and keeps
             // listening either way.
-          } else setErrorKind('other');
+          } else { setErrorKind('other'); setErrorRaw(raw ?? null); }
         },
       });
       listenerRef.current = l;
@@ -190,9 +196,10 @@ export function ListenScreen({
             </div>
           )}
           {perm === 'unavailable' && (
-            <p className="step2-note" role="alert">
-              {t(lang, 'listenUnavailable')}
-            </p>
+            <div role="alert">
+              <p className="step2-note">{t(lang, 'listenUnavailable')}</p>
+              {permRaw && <p className="note">{t(lang, 'listenDiag', { code: permRaw })}</p>}
+            </div>
           )}
           {perm === 'unsupported' && (
             <div role="alert">
@@ -215,10 +222,29 @@ export function ListenScreen({
               <strong>{t(lang, 'listenNoMicTitle')}</strong> {t(lang, 'listenNoMicBody')}
             </p>
           )}
-          {errorKind === 'other' && (
-            <p className="step2-note" role="alert">
-              {t(lang, 'listenOtherError')}
-            </p>
+          {(errorKind === 'other' || errorKind === 'aborted' || errorKind === 'language-not-supported') && (
+            <div role="alert">
+              <p className="step2-note">
+                {errorKind === 'aborted' ? (
+                  <>
+                    <strong>{t(lang, 'listenAbortedTitle')}</strong> {t(lang, 'listenAbortedBody')}
+                  </>
+                ) : errorKind === 'language-not-supported' ? (
+                  <>
+                    <strong>{t(lang, 'listenLangTitle')}</strong> {t(lang, 'listenLangBody')}
+                  </>
+                ) : (
+                  t(lang, 'listenOtherError')
+                )}
+              </p>
+              {errorRaw && <p className="note">{t(lang, 'listenDiag', { code: errorRaw })}</p>}
+              <div className="chip-row">
+                <button type="button" className="rk-primary-btn" onClick={retry}>{t(lang, 'listenRetry')}</button>
+                {onTextMode && (
+                  <button type="button" className="rk-primary-btn" onClick={onTextMode}>{t(lang, 'panicWriteBtn')}</button>
+                )}
+              </div>
+            </div>
           )}
           {silent && perm === 'granted' && !errorKind && (
             <div role="alert">
@@ -233,9 +259,22 @@ export function ListenScreen({
               type="button"
               className="mic-btn listening"
               onClick={() => {
-                if (!finalRef.current.trim() && !heardRef.current) { setEmptyStop(true); return; }
+                // Step 22 (M1): Done always leaves the Listen screen. The
+                // old code showed a "nothing heard" note and stayed put
+                // when the mic had failed — the user was trapped on a dead
+                // mic screen (E2E #8: timer frozen at 00:21, no way
+                // forward except the small back link). With nothing heard,
+                // Done returns to the report start screen (Panic), where
+                // voice / text / demo are one tap away. If only interim
+                // text exists (no final result yet), submit that instead
+                // of stranding the user on this screen.
+                const heard = finalRef.current.trim() || interimText.trim();
                 listenerRef.current?.stop();
-                onStop(finalRef.current);
+                if (!heard) {
+                  onBack();
+                  return;
+                }
+                onStop(heard);
               }}
               aria-label={t(lang, 'listenStopAria')}
             >
@@ -243,9 +282,6 @@ export function ListenScreen({
               <span className="mic-label">{t(lang, 'listenStopLabel')}</span>
             </button>
           </div>
-          {emptyStop && (
-            <p className="step2-note" role="alert">{t(lang, 'listenEmptyStop')}</p>
-          )}
           <p className="note">{t(lang, 'listenAfterMic')}</p>
           {onTextMode && (
             <button type="button" className="demo-link" onClick={onTextMode}>{t(lang, 'listenTextModeLink')}</button>

@@ -1,10 +1,22 @@
 // One interface over SpeechRecognition + SpeechSynthesis. Feature-detects at
 // load: if recognition is missing the caller gets supported=false and must
 // offer Text Mode instead of a dead mic button.
+export type MicErrorKind =
+  | 'denied'
+  | 'network'
+  | 'no-mic'
+  | 'no-speech'
+  | 'aborted'
+  | 'language-not-supported'
+  | 'other';
+
 export interface ListenCallbacks {
   onFinal: (transcript: string) => void;
   onInterim: (transcript: string) => void;
-  onError: (kind: 'denied' | 'network' | 'no-mic' | 'no-speech' | 'other') => void;
+  // raw is the browser's own error code (e.g. 'language-not-supported') —
+  // surfaced in the UI diagnostic line so a failure names itself instead
+  // of landing in a generic bucket nobody can debug.
+  onError: (kind: MicErrorKind, raw?: string) => void;
 }
 
 export const CALM_RATE = 0.85;
@@ -27,12 +39,23 @@ export function createListener(lang: 'hi-IN' | 'en-IN', cb: ListenCallbacks): { 
   rec.continuous = true;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
-  // Ask for on-device processing where the browser offers it; ignored elsewhere.
-  try { (rec as unknown as Record<string, unknown>).processLocally = true; } catch { /* not supported */ }
+  // Step 22: NEVER set processLocally = true here. Chrome 139+ honours it,
+  // and without a downloaded on-device language pack start() fails with
+  // 'language-not-supported' — on a normal Chrome install there is no
+  // hi-IN pack, so the mic failed from day one and the error landed in
+  // the generic 'other' bucket. The standard server path (the default)
+  // is what works; on-device needs available() → install() first, which
+  // this app does not do.
 
   let listening = false;
   let restarts = 0;
   let finalText = '';
+  // Set on any TERMINAL error. 'no-speech' is not terminal: Chrome fires
+  // it whenever a session ends in silence, and the restart below is what
+  // keeps a slow speaker heard. A terminal error must never restart —
+  // the old code restarted after every onend, so an error end looped
+  // 'aborted' errors while the UI already showed failure.
+  let terminalError = false;
 
   rec.onresult = (e) => {
     let interim = '';
@@ -47,17 +70,40 @@ export function createListener(lang: 'hi-IN' | 'en-IN', cb: ListenCallbacks): { 
   rec.onerror = (e) => {
     // Distinct kinds so the UI can say exactly what is wrong — a denied
     // mic, an unreachable speech service, and "no speech heard" are three
-    // different problems with three different fixes.
+    // different problems with three different fixes. The raw code is
+    // passed through AND logged: before Step 22 the raw error was
+    // swallowed here, which is why the live mic failure was
+    // undiagnosable (it was 'language-not-supported' from
+    // processLocally — see above).
     const err = (e as unknown as { error?: string }).error;
-    if (err === 'not-allowed' || err === 'service-not-allowed') cb.onError('denied');
-    else if (err === 'network') cb.onError('network');
-    else if (err === 'audio-capture') cb.onError('no-mic');
-    else if (err === 'no-speech') cb.onError('no-speech');
-    else cb.onError('other');
+    console.warn('[rakshio:mic] recognition error:', err ?? '(no error code)');
+    if (err === 'not-allowed' || err === 'service-not-allowed') {
+      terminalError = true;
+      cb.onError('denied', err);
+    } else if (err === 'network') {
+      terminalError = true;
+      cb.onError('network', err);
+    } else if (err === 'audio-capture') {
+      terminalError = true;
+      cb.onError('no-mic', err);
+    } else if (err === 'no-speech') {
+      cb.onError('no-speech', err);
+    } else if (err === 'aborted') {
+      terminalError = true;
+      cb.onError('aborted', err);
+    } else if (err === 'language-not-supported') {
+      terminalError = true;
+      cb.onError('language-not-supported', err);
+    } else {
+      terminalError = true;
+      cb.onError('other', err);
+    }
   };
   rec.onend = () => {
     // A session also ends on silence; restart while the user is still talking.
-    if (listening && restarts < 20) {
+    // Never restart after a terminal error end — that looped 'aborted'
+    // errors under the failure UI. And never restart once stopped.
+    if (listening && !terminalError && restarts < 20) {
       restarts += 1;
       try { rec.start(); } catch { /* already started */ }
     }
@@ -66,6 +112,7 @@ export function createListener(lang: 'hi-IN' | 'en-IN', cb: ListenCallbacks): { 
   return {
     start() {
       listening = true;
+      terminalError = false;
       restarts = 0;
       finalText = '';
       try { rec.start(); } catch { /* already started */ }
@@ -90,18 +137,21 @@ export interface MicMeter {
 
 export type MicAccess =
   | { ok: true; meter: MicMeter | null }
-  | { ok: false; reason: 'denied' | 'unavailable' };
+  // raw is the browser's own getUserMedia error name (e.g.
+  // 'NotFoundError') — the UI names the cause instead of showing the
+  // generic "no mic found" line for every failure.
+  | { ok: false; reason: 'denied' | 'unavailable'; raw?: string };
 
 export async function requestMicAccess(): Promise<MicAccess> {
   if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-    return { ok: false, reason: 'unavailable' };
+    return { ok: false, reason: 'unavailable', raw: 'not-supported' };
   }
   let stream: MediaStream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
     const name = (e as { name?: string }).name;
-    return { ok: false, reason: name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable' };
+    return { ok: false, reason: name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable', raw: name };
   }
   // Permission granted. The meter is best-effort: if the audio graph cannot
   // be built (e.g. a stubbed stream in tests), listening still proceeds.

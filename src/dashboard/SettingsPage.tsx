@@ -1,10 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDashboard } from '../state/dashboardStore';
 import { localStorageBytes } from '../state/incidents';
 import { db } from '../engines/evidence/vault';
 import { FollowUpList } from './FollowUp';
 import { t, speechLangFor, type Lang } from '../i18n';
 import { useToast } from '../components/Toast';
+import {
+  createListener,
+  recognitionSupported,
+  requestMicAccess,
+  type MicErrorKind,
+  type MicMeter,
+} from '../voice/VoiceAdapter';
 
 // Settings: language, Calm/Caregiver, speech, storage, export, delete, wipe.
 // Every control writes a real setting or downloads/deletes real data.
@@ -160,6 +167,8 @@ export function SettingsPage() {
         <p className="db-muted">{t(lang, 'settingsSpeechNote')}</p>
       </section>
 
+      <MicTest />
+
       <section className="db-card" aria-label="Storage">
         <h2>{t(lang, 'settingsStorageTitle')}</h2>
         <div className="db-rows">
@@ -226,5 +235,178 @@ export function SettingsPage() {
         )}
       </section>
     </div>
+  );
+}
+
+// Step 22 — Mic check: proves the mic + recognition work without a full
+// report flow. Runs up to 10 seconds: a live level bar, then the exact
+// result — what was heard, or the exact error kind + raw code. Same
+// VoiceAdapter path as the Listen screen, so a pass here means the
+// report-flow mic works too.
+function MicTest() {
+  const settings = useDashboard((s) => s.settings);
+  const lang = settings.language;
+  const [phase, setPhase] = useState<'idle' | 'listening' | 'heard' | 'silent' | 'failed'>('idle');
+  const [heard, setHeard] = useState('');
+  const [failTitle, setFailTitle] = useState('');
+  const [failBody, setFailBody] = useState('');
+  const [failRaw, setFailRaw] = useState<string | null>(null);
+  const [hasMeter, setHasMeter] = useState(false);
+  const aliveRef = useRef(true);
+  const meterRef = useRef<MicMeter | null>(null);
+  const meterBarRef = useRef<HTMLSpanElement>(null);
+  const listenerRef = useRef<{ start: () => void; stop: () => void } | null>(null);
+  const rafRef = useRef(0);
+  const timerRef = useRef(0);
+
+  function cleanup() {
+    window.clearTimeout(timerRef.current);
+    cancelAnimationFrame(rafRef.current);
+    listenerRef.current?.stop();
+    listenerRef.current = null;
+    meterRef.current?.stop();
+    meterRef.current = null;
+  }
+
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      cleanup();
+    };
+  }, []);
+
+  function fail(kind: MicErrorKind | 'unsupported' | 'denied' | 'unavailable', raw?: string | null) {
+    const text: Record<string, [string, string]> = {
+      denied: [t(lang, 'listenDeniedTitle'), t(lang, 'listenDeniedBody')],
+      unavailable: [t(lang, 'listenUnavailable'), ''],
+      unsupported: [t(lang, 'listenUnsupported'), ''],
+      network: [t(lang, 'listenNetworkTitle'), t(lang, 'listenNetworkBody')],
+      'no-mic': [t(lang, 'listenNoMicTitle'), t(lang, 'listenNoMicBody')],
+      aborted: [t(lang, 'listenAbortedTitle'), t(lang, 'listenAbortedBody')],
+      'language-not-supported': [t(lang, 'listenLangTitle'), t(lang, 'listenLangBody')],
+      other: [t(lang, 'listenOtherError'), ''],
+    };
+    const [title, body] = text[kind] ?? text.other;
+    setFailTitle(title);
+    setFailBody(body);
+    setFailRaw(raw ?? null);
+    setPhase('failed');
+    cleanup();
+  }
+
+  function stopTest() {
+    cleanup();
+    setPhase('idle');
+  }
+
+  async function run() {
+    cleanup();
+    setPhase('listening');
+    setHeard('');
+    setFailTitle('');
+    setFailBody('');
+    setFailRaw(null);
+    setHasMeter(false);
+    if (!recognitionSupported()) {
+      fail('unsupported');
+      return;
+    }
+    const access = await requestMicAccess();
+    if (!aliveRef.current) {
+      if (access.ok) access.meter?.stop();
+      return;
+    }
+    if (!access.ok) {
+      fail(access.reason, access.raw);
+      return;
+    }
+    meterRef.current = access.meter;
+    setHasMeter(access.meter !== null);
+    const l = createListener(settings.speechLang, {
+      onFinal: (text) => {
+        setHeard(text);
+        setPhase('heard');
+        cleanup();
+      },
+      onInterim: () => undefined,
+      onError: (kind, raw) => {
+        // 'no-speech' is routine silence, not a failure — keep listening;
+        // the 10s timer below ends the test.
+        if (kind === 'no-speech') return;
+        fail(kind, raw);
+      },
+    });
+    listenerRef.current = l;
+    l.start();
+    const tick = () => {
+      const meter = meterRef.current;
+      if (meter && meterBarRef.current) {
+        const peak = meter.level();
+        meterBarRef.current.style.width = `${Math.round(Math.min(1, peak * 2.2) * 100)}%`;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    timerRef.current = window.setTimeout(() => {
+      cleanup();
+      setPhase((p) => (p === 'listening' ? 'silent' : p));
+    }, 10000);
+  }
+
+  return (
+    <section className="db-card" aria-label="Mic check">
+      <h2>{t(lang, 'micTestTitle')}</h2>
+      <p className="db-muted">{t(lang, 'micTestHint')}</p>
+      {phase === 'idle' && (
+        <button type="button" className="db-btn db-btn-outline" onClick={run}>
+          {t(lang, 'micTestRun')}
+        </button>
+      )}
+      {phase === 'listening' && (
+        <>
+          <p aria-live="polite">{t(lang, 'micTestListening')}</p>
+          {hasMeter && (
+            <div className="mic-level" role="meter" aria-label={t(lang, 'micTestLevel')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}>
+              <span ref={meterBarRef} aria-hidden="true" />
+            </div>
+          )}
+          <button type="button" className="db-btn db-btn-outline" onClick={stopTest}>
+            {t(lang, 'micTestStop')}
+          </button>
+        </>
+      )}
+      {phase === 'heard' && (
+        <>
+          <p role="status">{t(lang, 'micTestHeard', { text: heard })}</p>
+          <button type="button" className="db-btn db-btn-outline" onClick={run}>
+            {t(lang, 'micTestRun')}
+          </button>
+        </>
+      )}
+      {phase === 'silent' && (
+        <>
+          <p role="alert">
+            <strong>{t(lang, 'listenSilentTitle')}</strong> {t(lang, 'listenSilentBody')}
+          </p>
+          <button type="button" className="db-btn db-btn-outline" onClick={run}>
+            {t(lang, 'micTestRun')}
+          </button>
+        </>
+      )}
+      {phase === 'failed' && (
+        <>
+          <div role="alert">
+            <p className="db-muted">
+              <strong>{failTitle}</strong> {failBody}
+            </p>
+            {failRaw && <p className="db-muted">{t(lang, 'listenDiag', { code: failRaw })}</p>}
+          </div>
+          <button type="button" className="db-btn db-btn-outline" onClick={run}>
+            {t(lang, 'micTestRun')}
+          </button>
+        </>
+      )}
+    </section>
   );
 }
