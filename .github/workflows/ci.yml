@@ -33,6 +33,14 @@ jobs:
       - name: Install Playwright chromium
         run: npx playwright install --with-deps chromium
 
+      # Run #2 (143/144) failed on exactly one test: the Devanagari PDF
+      # test shells out to `pdftotext` (poppler-utils), which is NOT
+      # installed on the ubuntu-latest runner by default. Locally it
+      # passes because this VM has it. Install it here so the test
+      # checks the real binary on the runner too.
+      - name: Install pdftotext (poppler-utils)
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
       # The live probe targets the deployed Vercel site, not the build
       # under test, and rewrites tests/live-e2e-report.md on every run,
       # so it is excluded here. It is run by hand against the live site.
