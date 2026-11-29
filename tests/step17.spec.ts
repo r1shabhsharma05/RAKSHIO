@@ -68,23 +68,23 @@ test('step 17 bug 2c: English Coach script, bank draft and Portal Copy Deck', as
   await page.goto('/#/coach');
   const script = page.locator('.script-box');
   await expect(script).toContainText('Hello, I am speaking from the RAKSHIO app.');
-  await expect(script).toContainText(/today at \d+ (AM|PM)/);
+  await expect(script).toContainText(/today at \d+(:\d+)? (AM|PM)/);
   await expect(script).toContainText('Please register my complaint');
   await expect(script).not.toContainText('Namaste, main RAKSHIO');
   // The checklist Time row uses the same localized when-line, not the
   // raw Hinglish display string ("kal, 10 baje").
-  await expect(page.getByText(/Time: today at \d+ (AM|PM)/)).toBeVisible();
+  await expect(page.getByText(/Time: today at \d+(:\d+)? (AM|PM)/)).toBeVisible();
   await expect(page.getByText('kal, 10 baje')).toHaveCount(0);
   await page.goto('/#/bank');
   const draft = page.getByLabel('Bank draft');
   await expect(draft).toHaveValue(/Hello,/);
-  await expect(draft).toHaveValue(/today at \d+ (AM|PM)/);
+  await expect(draft).toHaveValue(/today at \d+(:\d+)? (AM|PM)/);
   await expect(draft).toHaveValue(/Method: UPI\./);
   await expect(draft).not.toHaveValue(/Tareeka/);
   await expect(page.getByText('HDFC: block your card from the app, or SMS "Block CC".')).toBeVisible();
   await page.goto('/#/portal');
   await expect(page.getByText('Amount: ₹20,000')).toBeVisible();
-  await expect(page.getByText(/Date \/ Time: today at \d+ (AM|PM)/)).toBeVisible();
+  await expect(page.getByText(/Date \/ Time: today at \d+(:\d+)? (AM|PM)/)).toBeVisible();
   await expect(page.getByText('Method: UPI')).toBeVisible();
   await expect(page.getByText('OTP/PIN shared?: Yes')).toBeVisible();
   await expect(page.getByText('1930 Ack number: Not received yet — fill it here after the call')).toBeVisible();

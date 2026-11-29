@@ -20,6 +20,9 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
   const lang = useDashboard((s) => s.settings.language);
   const [text, setText] = useState('');
   const [verdict, setVerdict] = useState<ShieldVerdict | null>(null);
+  // Step 23 (B3): the message as it was when checked — the textarea can
+  // be edited after the verdict, so the card must not follow live edits.
+  const [checkedText, setCheckedText] = useState('');
   // ML model score: extra signal only — never overrides the rules above.
   const [mlScore, setMlScore] = useState<number | null>(null);
   const [mlCoverage, setMlCoverage] = useState<number | null>(null);
@@ -49,6 +52,7 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
     if (!text.trim()) return;
     const v = analyzeShield(text.trim(), lang);
     setVerdict(v);
+    setCheckedText(text.trim());
     onVerdict?.(v, text.trim());
     runModel(text.trim());
   }
@@ -75,13 +79,14 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
       <button type="button" className="rk-primary-btn" disabled={text.trim().length < 3} onClick={analyze}>{t(lang, 'shieldCheckBtn')}</button>
       <div className="chip-row">
         {EXAMPLES.map((e) => (
-          <Button key={e.key} label={t(lang, e.key)} variant="secondary" size="lg" onClick={() => { setText(e.text); const v = analyzeShield(e.text, lang); setVerdict(v); onVerdict?.(v, e.text); runModel(e.text); }} />
+          <Button key={e.key} label={t(lang, e.key)} variant="secondary" size="lg" onClick={() => { setText(e.text); setCheckedText(e.text); const v = analyzeShield(e.text, lang); setVerdict(v); onVerdict?.(v, e.text); runModel(e.text); }} />
         ))}
       </div>
 
       {verdict && (
         <section className={`rk-card ${verdictClass}`} aria-live="polite">
           <h2>{title} (score {verdict.score})</h2>
+          <p><strong>{t(lang, 'shieldCheckedMsg')}</strong> {checkedText}</p>
           {verdict.otpNote && <p className="db-shield-otpnote">{verdict.otpNote}</p>}
           <p><strong>{t(lang, 'shieldTruth')}</strong> {verdict.truth}</p>
           {verdict.flags.length > 0 && (

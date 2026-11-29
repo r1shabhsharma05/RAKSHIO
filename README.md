@@ -335,6 +335,8 @@ without it the app silently offers Text Mode instead of a dead mic button.
 - **Mic self-test in Settings.** 10-second check with a live level bar — shows the heard transcript or names the exact failure + raw code, so the mic can be proven without a full report flow.
 - Evidence: build green (9.12s), vitest **180/180** (21 files: +13 Step 22), Playwright full suite **121/121 passed (9.0m), 0 failed, exit 0**, step22 spec **10/10**, axe 0 on Listen EN + Settings EN; screenshots read (`tests/shots-local/step22-listen-lang-hg.png`, `step22-listen-lang-en.png`, `step22-mictest-heard.png`, `step22-mictest-fail.png`). Secret scan clean, no `.env` file. **NOT pushed, NOT deployed — live still serves v12; push + deploy need his word.** The live mic still needs Rishabh's own Chrome re-test after push + deploy — the fix removes the known break, but only his device can prove recognition actually starts there.
 
+- Step 23 (29 Nov): E2E #8 bugs B1–B8 fixed in one pass — card/Aadhaar amount fix, bare deep links, Shield dark text, demo clock, DEMO badge, Coach ₹₹, ack 229/329, dock clearance. Detail in BUILD_LEDGER.md.
+
 ## Deliberately NOT done
 
 - Demo video (script ready in `docs/DEMO.md`, record 29 Nov).

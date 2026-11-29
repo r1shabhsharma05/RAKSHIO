@@ -1,0 +1,5 @@
+# Netlify SPA fallback (Step 23, B2). The app is a HashRouter SPA: every
+# route lives under /index.html, so a direct (non-hash) link like
+# /donotpay must serve the shell, not a 404. Nginx already has the
+# equivalent try_files fallback for Docker.
+/* /index.html 200

@@ -419,6 +419,16 @@ select.db-input { appearance: auto; }
    5.9:1 on light #0369a1, 5.6:1 on the dark --db-primary. */
 .gd-app .mic-btn { color: #ffffff; }
 .gd-app[data-theme="dark"] .db-flow .calm-card { background: #161616; }
+/* Step 23 (B3): explicit Shield/input colors in dark — the base rule
+   inherits, and an Astryx layered rule can paint dark text on the dark
+   card. Near-white text on the #161616 card clears AA by a wide margin. */
+.gd-app[data-theme="dark"] .db-flow textarea.rk-input,
+.gd-app[data-theme="dark"] .db-flow input.rk-input,
+.gd-app[data-theme="dark"] .db-flow select.rk-input {
+  background: #161616; color: #f8fafc; border-color: #262626;
+}
+.gd-app[data-theme="dark"] .db-flow textarea.rk-input::placeholder,
+.gd-app[data-theme="dark"] .db-flow input.rk-input::placeholder { color: #aab8ca; }
 .gd-app[data-theme="dark"] .db-flow .deadline-chip.overdue { background: #450a0a; }
 .gd-app[data-theme="dark"] .db-flow .deadline-chip.soon { background: #451a03; }
 .gd-app[data-theme="dark"] .db-flow .toast { background: #f8fafc; color: #000000; box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5); }

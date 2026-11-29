@@ -174,8 +174,14 @@ export function IncidentsPage() {
             <Link key={i.id} to={`/incidents/${i.id}`} className="db-incident-card db-span-4">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
                 <strong>{fraudTypeLabel(i.fraudType, lang)}</strong>
-                <span className={`db-badge ${i.status === 'closed' ? 'gray' : i.status === 'reported' ? 'blue' : 'amber'}`}>
-                  {t(lang, STATUS_KEY[i.status ?? 'in-progress'])}
+                {/* Step 23 (B5): the DEMO badge must survive in the list —
+                    after restoring the real incident the demo row lost it
+                    and read as a real report (detail page kept it). */}
+                <span style={{ display: 'inline-flex', gap: '0.375rem', alignItems: 'center' }}>
+                  {i.demo && <span className="db-badge gray">DEMO</span>}
+                  <span className={`db-badge ${i.status === 'closed' ? 'gray' : i.status === 'reported' ? 'blue' : 'amber'}`}>
+                    {t(lang, STATUS_KEY[i.status ?? 'in-progress'])}
+                  </span>
                 </span>
               </div>
               <span style={{ fontSize: '1.25rem', fontWeight: 800 }}>{i.amount != null ? formatINR(i.amount) : t(lang, 'unknown')}</span>

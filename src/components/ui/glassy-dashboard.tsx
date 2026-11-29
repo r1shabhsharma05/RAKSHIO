@@ -219,7 +219,22 @@ const dashboardStyles = `
   background: var(--gd-coral); box-shadow: 0 0 0 2px var(--gd-surface);
 }
 
-.gd-stage-wrap { position: relative; margin-block: 11px 0; }
+.gd-stage-wrap {
+  position: relative; margin-block: 11px 0;
+  /* Step 23 (B8): the bottom dock is absolute to this wrap with
+     bottom: -24px, so its top always sat 30px above the card's bottom
+     edge — the lowest content rows (e.g. the Bank page's 2nd helpline)
+     were half-hidden under it at first paint, and shrinking the stage
+     only moved the dock up with it. (A margin below the card does NOT
+     work here: it collapses through the wrap's bottom edge and moves
+     the footer without moving the dock.) 30px of bottom padding drops
+     the wrap's bottom edge — and the dock with it — so the dock's top
+     aligns with the card's bottom edge: no stage content is ever under
+     the dock, and the footer pills (33px top padding) still clear it by
+     10px. The 195/245px stage fits absorb the extra 30px, so the page
+     still never scrolls at 1366x577 or 1034x633. */
+  padding-bottom: 30px;
+}
 .gd-stage {
   color: var(--gd-ink);
   border: 1px solid var(--gd-rim);
@@ -242,8 +257,15 @@ const dashboardStyles = `
      stage/footer boundary, and the 96px bottom padding keeps the last
      content line above it. (The remaining 6px of page scroll at 1366x633
      was the SIDE dock, not the stage — its height cap is fixed at
-     .gd-dock-side.) */
-  block-size: max(360px, min(865px, calc(100svh - 165px)));
+     .gd-dock-side.)
+     Step 23 (B8): the dock still overlapped the stage's bottom ~30px at
+     every width (54px tall, bottom -24px), so at first paint the lowest
+     rows — e.g. the Bank page's 2nd helpline — sat half-hidden under it
+     at 1366x577. The fit grows by that 30px (165 -> 195), so the dock's
+     top edge now aligns with the stage's bottom edge: no stage content
+     is ever under the dock at any scroll position. Footer clearance is
+     unchanged (33px top padding vs the dock's -24px overhang). */
+  block-size: max(360px, min(865px, calc(100svh - 195px)));
   overflow: auto;
   overscroll-behavior: contain;
   /* Step 17 (E2E #4 bug b): the floating bottom dock overlaps the bottom
@@ -576,8 +598,10 @@ const dashboardStyles = `
        the measured overflow + 2px slack, restoring "the page never scrolls"
        at tablet widths too.
        Step 19 (A10): the search pill went 41px -> 44px, so the bar grew
-       3px and the page overflowed by 1px at 1034x633 — 212 -> 215. */
-    block-size: max(360px, min(865px, calc(100svh - 215px)));
+       3px and the page overflowed by 1px at 1034x633 — 212 -> 215.
+       Step 23 (B8): same +30px as the desktop fit above, so the dock
+       never covers stage content at tablet widths either — 215 -> 245. */
+    block-size: max(360px, min(865px, calc(100svh - 245px)));
   }
   /* Step 16 (bug 3): below 1060px the three-column top bar cannot hold
      the caregiver pill + status pill + lang + 2 buttons next to the search

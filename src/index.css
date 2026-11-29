@@ -145,9 +145,13 @@ textarea.rk-input, input.rk-input, select.rk-input {
   border-radius: 0.75rem;
   padding: 0.75rem;
   background: var(--rk-card);
+  /* Step 23 (B3): never inherit the text color — in the dark shell an
+     Astryx layered rule can paint dark text on the dark card. */
+  color: var(--rk-fg);
   font-size: 1rem;
   line-height: 1.5;
 }
+textarea.rk-input::placeholder, input.rk-input::placeholder { color: #64748b; }
 
 .clock-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .deadline-chip {
@@ -282,9 +286,13 @@ textarea.rk-input, input.rk-input, select.rk-input {
 .skeleton-bar { height: 1.25rem; }
 .skeleton-short { width: 60%; }
 
-/* Toast: fixed bottom stack, kit timing (enter 220ms ease-out). */
+/* Toast: fixed bottom stack, kit timing (enter 220ms ease-out).
+   Step 23 (B8): the stack used to sit at bottom 1rem — dead-centre over
+   the floating bottom dock, so every toast covered the nav. The dock's
+   top edge sits 122px above the viewport bottom on desktop (69px on
+   mobile, fixed dock), so 8.5rem (136px) clears it at every width. */
 .toast-region {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 1rem; z-index: 50;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 8.5rem; z-index: 50;
   display: flex; flex-direction: column; gap: 0.5rem;
   width: min(26rem, calc(100vw - 2rem));
 }

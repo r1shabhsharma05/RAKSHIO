@@ -347,6 +347,11 @@ const EN: Dict = {
   shieldTitleSuspicious: 'SUSPICIOUS — stay alert',
   shieldTitleSafe: 'No red flags found',
   shieldTruth: 'Truth:',
+  // Step 23 (B3): the checked message stays visible in the verdict card —
+  // after scrolling to the examples/verdict the textarea's single text
+  // line scrolls above the stage's visible top while its empty lower rows
+  // stay on screen, so the box looks empty although the message is there.
+  shieldCheckedMsg: 'Message checked:',
   shieldFlagsTitle: 'Red flags found:',
   shieldAdvice: 'What to do:',
   shieldModelTitle: 'ML model (extra signal)',
@@ -634,7 +639,7 @@ const EN: Dict = {
   shieldAdviceDanger: 'What to do: delete the message, block the number, and report on 1930. Do not send any money, do not share any OTP.',
   shieldOtpNote: 'An OTP is visible here — do not share it with anyone.',
   coachScriptHello: 'Hello, I am speaking from the RAKSHIO app.',
-  coachScriptAmount: '₹{v} was debited from my account.',
+  coachScriptAmount: '{v} was debited from my account.',
   coachScriptWhen: 'It happened {v}.',
   coachScriptMethod: 'The money went by {v}.',
   coachScriptBank: 'Bank: {v}.',
@@ -721,7 +726,7 @@ const EN: Dict = {
   coachGoldenLeft: 'Golden hour: {time} since the fraud — call 1930 now, while the money may still be there.',
   coachGoldenOver: 'Golden hour passed ({time} ago) — still call 1930 and your bank right away.',
   coachBankDue: 'Bank zero-liability deadline: {date} (3 working days).',
-  coachBankNote: 'Counted from the fraud as the earliest date — the RBI rule counts 3 working days from the bank’s message to you, and changes to five calendar days on 1 Jan 2027. The bank’s own notice governs.',
+  coachBankNote: '3 working days from the bank’s message to you (five calendar days from 1 Jan 2027). The bank’s own notice governs.',
   chakshuTitle: 'Chakshu report text',
   chakshuIntro: 'Same incident, ready to paste into the Chakshu form on Sanchar Saathi — for the attempt, even when no money went.',
   chakshuNote: 'Review before sending — check every number. RAKSHIO files nothing for you.',
@@ -1121,6 +1126,7 @@ const HI: Dict = {
   shieldTitleSuspicious: 'संदेह — सावधान रहें',
   shieldTitleSafe: 'कोई लाल झंडा नहीं मिला',
   shieldTruth: 'सच:',
+  shieldCheckedMsg: 'जाँचा गया संदेश:',
   shieldFlagsTitle: 'लाल झंडे मिले:',
   shieldAdvice: 'क्या करें:',
   shieldModelTitle: 'एमएल मॉडल (अतिरिक्त संकेत)',
@@ -1408,7 +1414,7 @@ const HI: Dict = {
   shieldAdviceDanger: 'क्या करें: संदेश हटाएँ, नंबर ब्लॉक करें, और 1930 पर रिपोर्ट करें। कोई पैसा मत भेजें, कोई OTP मत दीजिए।',
   shieldOtpNote: 'OTP दिख रहा है — किसी से शेयर मत करें।',
   coachScriptHello: 'नमस्ते, मैं RAKSHIO ऐप से बोल रहा/रही हूँ।',
-  coachScriptAmount: 'मेरे अकाउंट से ₹{v} कट गए।',
+  coachScriptAmount: 'मेरे अकाउंट से {v} कट गए।',
   coachScriptWhen: 'ये {v} हुआ।',
   coachScriptMethod: 'पैसे {v} से गए।',
   coachScriptBank: 'बैंक: {v}।',
@@ -1494,7 +1500,7 @@ const HI: Dict = {
   coachGoldenLeft: 'गोल्डन आवर: धोखाधड़ी के {time} बाद — अभी 1930 पर कॉल करें, पैसा अभी भी वहीं हो सकता है।',
   coachGoldenOver: 'गोल्डन आवर बीत गया ({time} पहले) — फिर भी तुरंत 1930 और अपने बैंक को कॉल करें।',
   coachBankDue: 'बैंक शून्य-दायित्व समय-सीमा: {date} (3 कार्य दिवस)।',
-  coachBankNote: 'धोखाधड़ी से गिनती — यह सबसे पहली तारीख है; RBI का नियम बैंक के मैसेज से 3 कार्य दिवस गिनता है, और 1 जनवरी 2027 से पाँच कैलेंडर दिन हो जाता है। बैंक का अपना नोटिस मान्य होगा।',
+  coachBankNote: 'बैंक के मैसेज से 3 कार्य दिवस (1 जनवरी 2027 से पाँच कैलेंडर दिन)। बैंक का अपना नोटिस मान्य होगा।',
   chakshuTitle: 'चक्षु रिपोर्ट का पाठ',
   chakshuIntro: 'वही घटना, संचार साथी पर चक्षु फ़ॉर्म में चिपकाने के लिए तैयार — कोशिश के लिए भी, जब पैसा नहीं गया हो।',
   chakshuNote: 'भेजने से पहले जाँच लें — हर नंबर देख लें। RAKSHIO आपकी ओर से कुछ भी फ़ाइल नहीं करता।',
@@ -1894,6 +1900,7 @@ const HG: Dict = {
   shieldTitleSuspicious: 'SHAK — savdhaan rahein',
   shieldTitleSafe: 'Koi red flag nahi mila',
   shieldTruth: 'Sach:',
+  shieldCheckedMsg: 'Check kiya gaya message:',
   shieldFlagsTitle: 'Red flags mile:',
   shieldAdvice: 'Kya karein:',
   shieldModelTitle: 'ML model (extra signal)',
@@ -2181,7 +2188,7 @@ const HG: Dict = {
   shieldAdviceDanger: 'Kya karein: message ko delete karein, number ko block karein, aur 1930 par report karein. Koi paisa mat bhejein, koi OTP mat dijiye.',
   shieldOtpNote: 'OTP dikh raha hai — kisi se share mat karein.',
   coachScriptHello: 'Namaste, main RAKSHIO app se bol raha hoon.',
-  coachScriptAmount: 'Mere account se ₹{v} kat gaye.',
+  coachScriptAmount: 'Mere account se {v} kat gaye.',
   coachScriptWhen: 'Ye {v} hua.',
   coachScriptMethod: 'Paise {v} se gaye.',
   coachScriptBank: 'Bank: {v}.',
@@ -2267,7 +2274,7 @@ const HG: Dict = {
   coachGoldenLeft: 'Golden hour: fraud ke {time} baad — abhi 1930 par call karein, paisa abhi bhi wahin ho sakta hai.',
   coachGoldenOver: 'Golden hour beet gaya ({time} pehle) — phir bhi turant 1930 aur apne bank ko call karein.',
   coachBankDue: 'Bank zero-liability deadline: {date} (3 working days).',
-  coachBankNote: 'Fraud se ginti — ye sabse pehli date hai; RBI ka rule bank ke message se 3 working days ginta hai, aur 1 Jan 2027 se paanch calendar days ho jata hai. Bank ka apna notice chalega.',
+  coachBankNote: 'Bank ke message se 3 working days (1 Jan 2027 se paanch calendar days). Bank ka apna notice chalega.',
   chakshuTitle: 'Chakshu report text',
   chakshuIntro: 'Wahi incident, Sanchar Saathi par Chakshu form me paste karne ke liye ready — koshish ke liye bhi, jab paisa nahi gaya ho.',
   chakshuNote: 'Bhejne se pehle check kar lein — har number dekh lein. RAKSHIO aapki taraf se kuch file nahi karta.',
@@ -2403,9 +2410,18 @@ export function whenText(fraudAt: Date | string | null, display: string | null, 
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
   if (lang === 'en') {
     const day = dayDiff === 0 ? 'today' : dayDiff === 1 ? 'yesterday' : dayDiff === 2 ? 'the day before yesterday' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-    return `${day} at ${hour12} ${hour24 < 12 ? 'AM' : 'PM'}`;
+    // Step 23 (B4): minutes ride along when they are non-zero — a
+    // 10:53 fraud rendered as "10 PM" reads as 10:00 sharp and disagrees
+    // with the minute-precise ring. Real incidents parse hour-only
+    // times (minutes are 0), so their display is unchanged.
+    const mins = d.getMinutes();
+    const time = mins === 0
+      ? `${hour12} ${hour24 < 12 ? 'AM' : 'PM'}`
+      : `${hour12}:${String(mins).padStart(2, '0')} ${hour24 < 12 ? 'AM' : 'PM'}`;
+    return `${day} at ${time}`;
   }
   const period = hour24 >= 5 && hour24 < 12 ? 'सुबह' : hour24 >= 12 && hour24 < 17 ? 'दोपहर' : hour24 >= 17 && hour24 < 21 ? 'शाम' : 'रात';
   const day = dayDiff === 0 ? 'आज' : dayDiff === 1 ? 'कल' : dayDiff === 2 ? 'परसों' : d.toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' });
-  return `${day} ${period} ${hour12} बजे`;
+  const mins = d.getMinutes();
+  return mins === 0 ? `${day} ${period} ${hour12} बजे` : `${day} ${period} ${hour12}:${String(mins).padStart(2, '0')} बजे`;
 }

@@ -365,6 +365,13 @@ export function extractIncident(rawTranscript: string, now = new Date()): { inci
   // Strip the UTR before amount parsing so its digits are never read as money.
   const utr = parseUtr(text);
   const stripped = utr.value ? text.replace(/\b(\d{4}[\s-]?\d{4}[\s-]?\d{4}|\d{12})\b/, ' ') : text;
+  // Step 23 (B1): the masked card/Aadhaar keeps its last 4 digits in the
+  // stored transcript ("•••• •••• •••• 1111") — but the amount digit-run
+  // read those 4 digits as money, so a 4111… card next to "twenty
+  // thousand" gave ₹1,111. Strip masked long-number remnants from the
+  // AMOUNT input only: the stored transcript keeps its last 4, and UTR
+  // parsing already ran on the un-stripped text above.
+  const amountSafe = stripped.replace(/•{4}(?:\s•{4})+\s\d{4}/g, ' ');
 
   const fraudAt = parseFraudAt(text, now);
   const credentialShared = detectCredentialShared(text);
@@ -378,7 +385,7 @@ export function extractIncident(rawTranscript: string, now = new Date()): { inci
 
   return {
     incident: {
-      amount: parseAmount(text, stripped),
+      amount: parseAmount(text, amountSafe),
       fraudAt: fraudAt.at,
       fraudAtDisplay: fraudAt.display,
       method: parseMethod(text),
