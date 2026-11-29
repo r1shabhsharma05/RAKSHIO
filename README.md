@@ -66,11 +66,17 @@ unknown, the ring says so instead of showing a fresh countdown.
 
 - **1930 Call Coach** — the exact script to read on the call, in the
   victim's language, with a checklist of what to note down.
+- **Acknowledgement Bridge** — the 1930 acknowledgement number is saved
+  once (both 229 and 329 numbers are accepted), and a 24-hour countdown
+  runs from the 1930 call — the portal complaint must follow inside it.
 - **Portal Copy Deck** — every field of the cybercrime.gov.in complaint,
   pre-written from the incident, ready to copy. RAKSHIO never submits
   anything on the victim's behalf.
 - **Bank Alert Kit** — verified helplines for 10 banks, with a ready-made
   draft message and the steps to block the card or UPI.
+- **Triage Router** — three paths from the first screen: money already
+  lost, fraud attempted but no money lost (with a ready Chakshu /
+  Sanchar Saathi draft to report the attempt), or unsure what happened.
 - **Follow-up Guardian** — reminders at 1 hour, 24 hours, 3 days and 7 days,
   with a downloadable calendar file.
 
@@ -97,7 +103,47 @@ plainly and tells the victim to trust the rules.
 
 **Care Circle** shares a short summary with a trusted family member — only
 with the victim's explicit permission, only to a number the victim picks.
-An offline QR SOS card works even without network.
+The number is never stored — it is used only to build the link. An offline
+QR SOS card works even without network. From the panic screen, the same
+summary can be shared on WhatsApp, with an on-screen note that only a
+text summary goes (a link cannot attach a file).
+
+### 7. Saying no before paying
+
+**Do-Not-Pay** is a card for the moment a "recovery agent" calls: big-type
+refusal rules, a one-tap 1930 call, and a link to report the attempt on
+Chakshu (Sanchar Saathi). It needs no incident — it is reachable from the
+Home screen before anything is reported.
+
+### 8. Judge Mode — try it without a real fraud
+
+**Judge Mode** runs the whole flow on a seeded ₹20,000 UPI demo that is
+always 20 minutes old and clearly marked fictional, so a judge never has
+to fake a fraud or wait for a microphone. It has a 4-step walkthrough, an
+**impact dashboard** with live counters from the device's own stored data
+(incidents, evidence, follow-ups, acknowledgement) and a before/after
+timeline, plus a **60-second guided demo**. The minutes-saved figure is
+shown with its formula (guided steps × 5 minutes) and labelled as an
+assumption, never as a guaranteed outcome.
+
+### 9. Made for the people who need it
+
+- **Calm Mode** — the first thing the victim sees is reassurance, not a
+  form. Nothing speaks unless tapped.
+- **Caregiver Mode** — someone helping a victim can switch it on; records
+  made on their behalf are labelled as caregiver entries.
+- **Large-type mode** — one toggle in Settings grows the whole interface
+  for low-vision users.
+- **Mic check** — Settings runs the microphone for up to 10 seconds and
+  reports exactly what it heard, or the exact reason it failed. Listening
+  stops by itself after 2 minutes.
+- **Search palette** — every section, tool and guide is one search away.
+- **Offline first** — the service worker cache is versioned per build and
+  precaches the Shield model, so the app works offline from the second
+  visit. The TF.js model loads only when a Shield check actually runs,
+  never on page load.
+- **One-tap 1930** — the panic screen keeps the helpline call one tap
+  away, next to the microphone.
 
 ## Architecture
 
@@ -108,12 +154,12 @@ progressive web app; it installs from the browser and works offline.
 ```mermaid
 flowchart TB
     subgraph Device["Victim's device — nothing leaves it"]
-        UI["React UI\n12 tools + Judge Mode"]
+        UI["React UI\n12 tools + Guide, Judge,\nTriage, Do-Not-Pay"]
         ENG["Understanding Engine\namount · bank · method · time"]
         VAULT["Evidence Vault\nIndexedDB + SHA-256 chain"]
         SHIELD["Second-Scam Shield\n16 rules + on-device TF.js model"]
         PROOF["Proof Pack\nPDF + ZIP, Devanagari"]
-        SW["Service worker\nper-build cache, offline first"]
+        SW["Service worker\nper-build cache, model precached,\noffline first"]
     end
     UI --> ENG
     UI --> VAULT
@@ -154,9 +200,22 @@ writes exactly one entry.
 
 ## Screenshots
 
-| Panic screen | Incident card | Action plan |
+Captured 29 November 2026 from the local build, dark theme, 1366px,
+English UI. Every screen shows the seeded demo incident (₹20,000 UPI
+fraud, HDFC) — fictional data, clearly marked DEMO in the app — never a
+real case.
+
+| Home — panic screen | Incident card | Action plan |
 | --- | --- | --- |
-| ![Panic screen — giant mic, one-tap 1930 call](tests/shots/panic.png) | ![Incident card — confirmed facts, timeline](tests/shots/incident.png) | ![Actions — Golden Hour Clock, action queue](tests/shots/actions.png) |
+| ![Home — Golden Hour Clock, incident card, Quick Actions](tests/shots/panic.png) | ![Incident card — confirmed amount, time, bank, UTR](tests/shots/incident.png) | ![Action plan — three deadlines, next steps](tests/shots/actions.png) |
+
+| Second-Scam Shield | Evidence Vault | Judge Mode |
+| --- | --- | --- |
+| ![Shield — danger message, DANGER verdict score 9](tests/shots/shield.png) | ![Vault — saved evidence with hash, Verify chain](tests/shots/vault.png) | ![Judge Mode — impact dashboard with live counters](tests/shots/judge.png) |
+
+| Situation Guide | Proof Pack | Care Circle |
+| --- | --- | --- |
+| ![Guide — 32 situations, filters, most common](tests/shots/guide.png) | ![Proof Pack — evidence count, root hash, QR](tests/shots/proof.png) | ![Care Circle — SOS preview, WhatsApp send, offline QR](tests/shots/care.png) |
 
 ## Setup
 
