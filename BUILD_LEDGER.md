@@ -1909,3 +1909,9 @@ Audit of README.md (Step 24 rewrite) against the shipped app (routes, engines, B
 - **"Try it live" link unchanged:** Netlify https://bright-boba-9edf34.netlify.app (per follow-up constraint; the Vercel deploy runs separately, its link update is its own later change).
 
 Evidence: build green (8.84s); vitest 199/199 (23 files); Playwright dashboard suite 43/43 + capture spec 1/1 — first combined run showed 43 passed / 1 failed (dashboard.spec.ts:52), but the failure was a harness flake (`browserContext.close: ENOENT` on a trace file at teardown, no assertion failed), and the single-test re-run passed 1/1; Step 26 touched no app code (README + ledger + new spec only). Secret scan clean, no .env file. Preview server on 4173 left running for the push step (pid 7550).
+
+## Link update — Vercel live link (29 Nov ~15:28 IST)
+
+- **Primary live link is now Vercel:** https://rakshio.vercel.app (latest build, Steps 1–25; curl-verified home + bare /guide /shield /donotpay + model.json all 200, chunk `index-BMHsmBRh.js` 200). Netlify https://bright-boba-9edf34.netlify.app stays as the v14 mirror.
+- **Updated:** README.md line 11 ("Try it live" → Vercel, mirror (v14) Netlify — commit `409d7fdd`); deck proof page limits line (Vercel latest / Netlify v14 / repo + Step 26 — commit `a3885e5`); repo About homepage → Vercel (web UI); live-E2E probe `LIVE` constant → Vercel (this change).
+- Vercel API deploy was blocked (403 scope `rish0000-dots-projects`); the live deploy went via dashboard drag-drop. No app code changed in this update.

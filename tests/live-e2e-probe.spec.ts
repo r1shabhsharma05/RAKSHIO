@@ -1,11 +1,11 @@
 import { test, type Page } from '@playwright/test';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-// LIVE E2E probe — runs against the deployed Netlify site, NOT localhost.
+// LIVE E2E probe — runs against the deployed Vercel site, NOT localhost.
 // Every step is try/catch: a failure is recorded, the probe continues.
 // Run: npx playwright test tests/live-e2e-probe.spec.ts
 // Report: tests/live-e2e-report.md (+ failure shots in tests/live-probe/)
-const LIVE = 'https://bright-boba-9edf34.netlify.app';
+const LIVE = 'https://rakshio.vercel.app';
 const OUT = 'tests/live-probe';
 
 type Row = { step: string; result: 'PASS' | 'FAIL' | 'NOTE'; detail: string };
