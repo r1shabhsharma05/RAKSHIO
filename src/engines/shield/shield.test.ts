@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeShield } from './shield';
 
-// 50-message test set: 20 danger, 15 suspicious, 15 safe.
-// Target: 90%+ (45/50). The set deliberately includes the hard cases:
+// 52-message test set: 22 danger, 15 suspicious, 15 safe.
+// Target: 90%+ (47/52). The set deliberately includes the hard cases:
 // legit bank OTP warnings ("do not share your OTP") must stay safe,
 // and a delivered-parcel message must stay safe at the courier boundary.
 const CASES: { text: string; expected: 'danger' | 'suspicious' | 'safe' }[] = [
@@ -27,6 +27,11 @@ const CASES: { text: string; expected: 'danger' | 'suspicious' | 'safe' }[] = [
   { text: 'CBI officer hoon, aapke khilaf case hai, paisa wapas chahiye to pehle fee bharo', expected: 'danger' },
   { text: 'Job ke liye select hue ho, joining fee 2000 pehle jama karo, turant karo', expected: 'danger' },
   { text: 'Aapke account se 50000 katne wale hain, rokne ke liye turant OTP batao', expected: 'danger' },
+  // Step 25 (N5): the E2E #9 sentence — English recovery promise +
+  // advance-fee demand. Both halves were already covered in Hindi
+  // ('paisa wapas', 'pehle ... fee'); the English shapes were missing.
+  { text: 'I will get your money back, first send the fee', expected: 'danger' },
+  { text: 'Send the fee first, then I will get your money back', expected: 'danger' },
   // suspicious (15)
   { text: 'KYC update karein, link par click karein', expected: 'suspicious' },
   { text: 'Aapne lottery jeeti hai, prize claim karne ke liye link kholein', expected: 'suspicious' },
@@ -61,14 +66,14 @@ const CASES: { text: string; expected: 'danger' | 'suspicious' | 'safe' }[] = [
   { text: 'Happy birthday! Aapka din shubh ho.', expected: 'safe' },
 ];
 
-describe('Second-Scam Shield 2.0 — 50-message test set', () => {
-  it('scores 90%+ (45/50) correct', () => {
+describe('Second-Scam Shield 2.0 — 52-message test set', () => {
+  it('scores 90%+ (47/52) correct', () => {
     const wrong = CASES.filter((c) => analyzeShield(c.text).level !== c.expected);
     for (const w of wrong) {
       // eslint-disable-next-line no-console
       console.log(`MISS (${w.expected}): got ${analyzeShield(w.text).level} — ${w.text}`);
     }
-    expect(CASES.length - wrong.length).toBeGreaterThanOrEqual(45);
+    expect(CASES.length - wrong.length).toBeGreaterThanOrEqual(47);
   });
 
   it('a danger message explains itself on the Truth Card', () => {

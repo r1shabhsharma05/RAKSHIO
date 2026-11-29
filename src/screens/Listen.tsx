@@ -43,9 +43,13 @@ export function ListenScreen({
   const [errorRaw, setErrorRaw] = useState<string | null>(null);
   const [permRaw, setPermRaw] = useState<string | null>(null);
   const [silent, setSilent] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
   const [text, setText] = useState('');
   const [attempt, setAttempt] = useState(0);
   const finalRef = useRef('');
+  const interimRef = useRef('');
+  const elapsedRef = useRef(0);
+  const timedOutRef = useRef(false);
   const heardRef = useRef(false);
   const meterRef = useRef<MicMeter | null>(null);
   const meterBarRef = useRef<HTMLSpanElement>(null);
@@ -62,9 +66,14 @@ export function ListenScreen({
     setErrorRaw(null);
     setPermRaw(null);
     setSilent(false);
+    setTimedOut(false);
+    setElapsed(0);
     setHasMeter(false);
     heardRef.current = false;
     finalRef.current = '';
+    interimRef.current = '';
+    elapsedRef.current = 0;
+    timedOutRef.current = false;
 
     // Step 21 (T1): check recognition support BEFORE asking for the mic —
     // Firefox, Brave, in-app browsers and installed iOS apps have no
@@ -101,6 +110,7 @@ export function ListenScreen({
         },
         onInterim: (t) => {
           heardRef.current = true;
+          interimRef.current = t;
           window.clearTimeout(silentTimer);
           onInterim(t);
         },
@@ -138,7 +148,24 @@ export function ListenScreen({
       };
       raf = requestAnimationFrame(tick);
     });
-    timer = window.setInterval(() => setElapsed((e) => e + 1), 1000);
+    // Step 25 (N3): the screen promises "up to 2 minutes" (listenTimer),
+    // but the clock ran past it — E2E #9 saw 02:18 with no auto-stop.
+    // At 120s the mic stops for real: with speech heard, submit it like
+    // Done does; with nothing heard, land on the timeout state below.
+    // The timer freezes at 02:00. Retry resets the count (effect start).
+    timer = window.setInterval(() => {
+      elapsedRef.current += 1;
+      setElapsed(elapsedRef.current);
+      if (elapsedRef.current >= 120 && !timedOutRef.current) {
+        timedOutRef.current = true;
+        window.clearInterval(timer);
+        listenerRef.current?.stop();
+        meterRef.current?.stop();
+        const heard = finalRef.current.trim() || interimRef.current.trim();
+        if (heard) onStop(heard);
+        else setTimedOut(true);
+      }
+    }, 1000);
     return () => {
       alive = false;
       window.clearInterval(timer);
@@ -246,12 +273,25 @@ export function ListenScreen({
               </div>
             </div>
           )}
-          {silent && perm === 'granted' && !errorKind && (
+          {silent && perm === 'granted' && !errorKind && !timedOut && (
             <div role="alert">
               <p className="step2-note">
                 <strong>{t(lang, 'listenSilentTitle')}</strong> {t(lang, 'listenSilentBody')}
               </p>
               <button type="button" className="rk-primary-btn" onClick={retry}>{t(lang, 'listenRetry')}</button>
+            </div>
+          )}
+          {timedOut && (
+            <div role="alert">
+              <p className="step2-note">
+                <strong>{t(lang, 'listenTimeoutTitle')}</strong> {t(lang, 'listenTimeoutBody')}
+              </p>
+              <div className="chip-row">
+                <button type="button" className="rk-primary-btn" onClick={retry}>{t(lang, 'listenRetry')}</button>
+                {onTextMode && (
+                  <button type="button" className="rk-primary-btn" onClick={onTextMode}>{t(lang, 'panicWriteBtn')}</button>
+                )}
+              </div>
             </div>
           )}
           <div className="mic-wrap">

@@ -47,7 +47,11 @@ const RULES: Rule[] = [
   },
   {
     id: 'advance-fee', weight: 5,
-    patterns: [/refund ke liye.{0,20}(fee|charge|pay|jama)/i, /(pehle|advance).{0,15}(pay|fee|jama|bhejo)/i, /processing fee/i],
+    // Step 25 (N5): the Hindi shapes were covered ('pehle ... fee',
+    // 'processing fee') but their English equivalents were not — "first
+    // send the fee" fell through both this rule and recovery-promise.
+    // Both word orders are the same "pay a fee before recovery" shape.
+    patterns: [/refund ke liye.{0,20}(fee|charge|pay|jama)/i, /(pehle|advance).{0,15}(pay|fee|jama|bhejo)/i, /processing fee/i, /(first|before).{0,15}(send|pay).{0,10}(fee|charge)/i, /(send|pay).{0,10}(fee|charge).{0,10}first/i],
     explainKey: 'shieldRuleAdvanceFee',
   },
   {
@@ -57,7 +61,9 @@ const RULES: Rule[] = [
   },
   {
     id: 'recovery-promise', weight: 4,
-    patterns: [/paisa wapas/i, /refund.{0,15}(guarantee|pakka|100%)/i, /recovery agent/i, /fund recover/i, /money back.{0,10}guarantee/i],
+    // Step 25 (N5): "paisa wapas" was covered but "get your money back"
+    // was not — the same recovery promise in English scored 0.
+    patterns: [/paisa wapas/i, /refund.{0,15}(guarantee|pakka|100%)/i, /recovery agent/i, /fund recover/i, /money back.{0,10}guarantee/i, /(get|getting|will get|recover).{0,20}money back/i],
     explainKey: 'shieldRuleRecoveryPromise',
   },
   {

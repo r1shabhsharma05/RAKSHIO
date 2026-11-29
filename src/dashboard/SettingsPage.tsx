@@ -277,15 +277,20 @@ function MicTest() {
   }, []);
 
   function fail(kind: MicErrorKind | 'unsupported' | 'denied' | 'unavailable', raw?: string | null) {
+    // Step 25 (N4): the Listen-screen bodies say "press Retry, or write
+    // it below" — true on Listen (it has both buttons), false here (this
+    // section has neither a Retry button nor a text box). The 'aborted'
+    // and 'other' bodies get MicTest-only copy; the rest name Retry,
+    // which the failed-phase button below is now actually labelled.
     const text: Record<string, [string, string]> = {
       denied: [t(lang, 'listenDeniedTitle'), t(lang, 'listenDeniedBody')],
       unavailable: [t(lang, 'listenUnavailable'), ''],
       unsupported: [t(lang, 'listenUnsupported'), ''],
       network: [t(lang, 'listenNetworkTitle'), t(lang, 'listenNetworkBody')],
       'no-mic': [t(lang, 'listenNoMicTitle'), t(lang, 'listenNoMicBody')],
-      aborted: [t(lang, 'listenAbortedTitle'), t(lang, 'listenAbortedBody')],
+      aborted: [t(lang, 'listenAbortedTitle'), t(lang, 'micTestAbortedBody')],
       'language-not-supported': [t(lang, 'listenLangTitle'), t(lang, 'listenLangBody')],
-      other: [t(lang, 'listenOtherError'), ''],
+      other: [t(lang, 'micTestOtherError'), ''],
     };
     const [title, body] = text[kind] ?? text.other;
     setFailTitle(title);
@@ -387,10 +392,10 @@ function MicTest() {
       {phase === 'silent' && (
         <>
           <p role="alert">
-            <strong>{t(lang, 'listenSilentTitle')}</strong> {t(lang, 'listenSilentBody')}
+            <strong>{t(lang, 'micTestSilentTitle')}</strong> {t(lang, 'micTestSilentBody')}
           </p>
           <button type="button" className="db-btn db-btn-outline" onClick={run}>
-            {t(lang, 'micTestRun')}
+            {t(lang, 'listenRetry')}
           </button>
         </>
       )}
@@ -403,7 +408,7 @@ function MicTest() {
             {failRaw && <p className="db-muted">{t(lang, 'listenDiag', { code: failRaw })}</p>}
           </div>
           <button type="button" className="db-btn db-btn-outline" onClick={run}>
-            {t(lang, 'micTestRun')}
+            {t(lang, 'listenRetry')}
           </button>
         </>
       )}

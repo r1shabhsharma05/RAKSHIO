@@ -521,8 +521,16 @@ const dashboardStyles = `
      because top: clamp(66px, 16vh, 153px) pushes it down inside the wrap.
      This way the rail's bottom always stops 6px above the wrap's bottom,
      at every viewport height. The GSAP marker uses offsetTop, so it
-     scrolls along with the links. */
-  max-block-size: calc(100% - clamp(66px, 16vh, 153px) - 6px);
+     scrolls along with the links.
+     Step 25 (N1): the cap left a half-cut 7th icon at 1366x577 — the
+     rail showed 6.6 icons (cap ~316px vs 47px per icon: 44px link +
+     3px gap). Measured: the rail itself always fit the viewport
+     (bottom 503px of 577); the clip was at the rail's OWN bottom edge,
+     not the viewport's. Quantize the cap to whole icons — 47px per icon
+     + 4px top padding — so the (N+1)th link starts exactly at the
+     rail's bottom edge and no icon is ever half-visible. round() is
+     Chrome 111+. The 48px floor keeps one icon visible on tiny screens. */
+  max-block-size: max(48px, calc(round(down, calc(100% - clamp(66px, 16vh, 153px) - 6px - 4px), 47px) + 4px));
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -536,6 +544,12 @@ const dashboardStyles = `
 .gd-dock-side a { padding: 0; }
 .gd-dock a svg { width: 16px; height: 16px; stroke-width: 1.9; }
 .gd-dock a[aria-current="page"] { color: var(--gd-pick-ink); }
+/* Step 25 (N2): the bottom dock has no GSAP indicator element (only the
+   side dock does), so its active link got the pick-ink color with no
+   background — in dark theme that is black ink on a near-black rail:
+   effectively invisible. Give it the same pill the side dock's indicator
+   gives its active link: --gd-pick background, --gd-pick-ink icon. */
+.gd-dock-bottom a[aria-current="page"] { background: var(--gd-pick); }
 .gd-dock a:not([aria-current="page"]):hover { background: var(--gd-inner); }
 .gd-dock-indicator {
   position: absolute; inset: 0 auto auto 0; pointer-events: none; visibility: hidden;

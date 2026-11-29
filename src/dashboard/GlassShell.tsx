@@ -272,6 +272,11 @@ export function GlassShell() {
       indicator.style.height = `${current.offsetHeight}px`;
       indicator.style.transform = `translate(${current.offsetLeft}px, ${current.offsetTop}px)`;
       indicator.dataset.ready = 'true';
+      // Step 25 (N1): the rail scrolls internally and only shows ~6 icons
+      // at 1366x577 — without this, the active link (e.g. Guide, 13th)
+      // sits below the fold with its white marker invisible. block:
+      // 'nearest' moves the rail only when the link is not fully visible.
+      current.scrollIntoView({ block: 'nearest' });
     };
     const observer = new ResizeObserver(adjust);
     observer.observe(container);
