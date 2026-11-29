@@ -8,7 +8,7 @@ RAKSHIO extracts the facts, confirms them back, and walks the victim through
 the first hour: stop the loss, call 1930, notify the bank, complete the
 portal complaint, and keep tamper-evident proof of everything.
 
-> **Try it live:** [bright-boba-9edf34.netlify.app](https://bright-boba-9edf34.netlify.app)
+> **Try it live:** [rakshio.vercel.app](https://rakshio.vercel.app) · mirror (v14): [bright-boba-9edf34.netlify.app](https://bright-boba-9edf34.netlify.app)
 >
 > Built for Scaler × Wispr Flow **"India Runs on Voice"** — Round 2,
 > Track 5 (Everyday Access). Solo entry.
