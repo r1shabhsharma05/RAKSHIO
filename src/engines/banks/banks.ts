@@ -11,6 +11,8 @@ import { methodLabel, t, whenText, type Lang } from '../../i18n';
 // Banks not listed here get no number — the UI tells the user to take it
 // from the bank's own website or card, never from a search result.
 // Last checked: 2026-11-28. Numbers change; verify before calling.
+/** Surfaced in the Bank Alert Kit UI next to the numbers. */
+export const BANKS_CHECKED = '2026-11-28';
 export interface BankInfo {
   name: string;
   numbers: string[];

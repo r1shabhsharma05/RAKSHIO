@@ -183,7 +183,11 @@ test('step 25 N3: Listen auto-stops at 2:00 with nothing heard', async ({ browse
   // NOTE: clock.fastForward fires each due timer AT MOST ONCE — the 1s
   // interval would tick once in 122s of virtual time. runFor fires all
   // callbacks, so the cap is actually exercised.
-  await page.clock.runFor(122000);
+  // At 119s it must still be listening — the cap is 120s, not earlier.
+  await page.clock.runFor(119000);
+  await expect(page.getByRole('heading', { name: 'Sun raha hoon — boliye' })).toBeVisible();
+  await expect(page.getByText('2 minute poore ho gaye')).toHaveCount(0);
+  await page.clock.runFor(3000);
   await expect(page.getByText('2 minute poore ho gaye')).toBeVisible({ timeout: 8000 });
   await expect(page.getByText('02:00')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();

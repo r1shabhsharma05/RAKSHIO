@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import type { StoredIncident } from '../state/store';
-import { BANKS, bankBlockSteps, bankDraft, findBank, loadBankRef, saveBankRef } from '../engines/banks/banks';
+import { BANKS, BANKS_CHECKED, bankBlockSteps, bankDraft, findBank, loadBankRef, saveBankRef } from '../engines/banks/banks';
 import { BackButton } from './shared';
 import { useToast } from '../components/Toast';
 import { useDashboard } from '../state/dashboardStore';
@@ -55,6 +55,7 @@ export function BankKitScreen({ stored, onBack }: { stored: StoredIncident; onBa
               <Button key={n} label={t(lang, 'bankCallBtn', { bank: bank.name, n })} variant="destructive" size="lg" width="100%" href={`tel:${n.replace(/\s/g, '')}`} />
             ))}
             {bank.chargeable && <p className="db-muted">{t(lang, 'bankChargeNote')}</p>}
+            <p className="db-muted">{t(lang, 'sourceVerified', { date: BANKS_CHECKED })}</p>
             <p>{bankBlockSteps(bank, lang)}</p>
           </>
         )}

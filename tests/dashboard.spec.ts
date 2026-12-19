@@ -372,7 +372,9 @@ test('fix 5: timeline date is one script; calm button label never ticks', async 
   await page.getByRole('link', { name: /₹20,000/ }).first().click();
   const timeline = page.locator('.timeline-item', { hasText: 'Aapne RAKSHIO ko bataya' });
   await expect(timeline).toBeVisible();
-  await expect(timeline).toContainText(/Nov/);
+  // English month abbreviation, whichever month the seeded date lands in
+  // (the old /Nov/ pin was a time bomb — it broke on 1 Dec).
+  await expect(timeline).toContainText(/Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec/);
   await expect(timeline).not.toContainText(/नव/);
 
   await page.goto('/#/report');

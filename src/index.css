@@ -270,8 +270,8 @@ textarea.rk-input::placeholder, input.rk-input::placeholder { color: #64748b; }
 .timer-left { color: var(--rk-primary); font-weight: 700; }
 .shield-danger { border-color: var(--rk-destructive); border-width: 2px; }
 .shield-danger h2 { color: var(--rk-destructive); }
-.shield-suspicious { border-color: #b45309; border-width: 2px; }
-.shield-suspicious h2 { color: #b45309; }
+.shield-suspicious, .shield-unknown { border-color: #b45309; border-width: 2px; }
+.shield-suspicious h2, .shield-unknown h2 { color: #b45309; }
 .shield-safe { border-color: var(--rk-accent); border-width: 2px; }
 .shield-safe h2 { color: var(--rk-accent); }
 

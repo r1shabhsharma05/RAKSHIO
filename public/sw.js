@@ -1,6 +1,6 @@
 // RAKSHIO offline shell — TEMPLATE. scripts/build-sw.mjs generates
 // public/sw.js from this file at build time, replacing
-// rakshio-202611290830-862d91a5 with a per-build version (build timestamp +
+// rakshio-202612192006-862d91a5 with a per-build version (build timestamp +
 // model hash), so the cache name changes automatically on every deploy
 // and the old cache is deleted on activate. Never edit public/sw.js by
 // hand — edit this template. The running page keeps the old worker until
@@ -8,7 +8,7 @@
 // Step 19 (A9): skipWaiting + clients.claim — without them the worker
 // only takes control after a real reload, so an offline reload on the
 // very first visit served a blank page.
-const CACHE = 'rakshio-202611290830-862d91a5';
+const CACHE = 'rakshio-202612192006-862d91a5';
 const SHELL = [
   '/',
   '/index.html',
@@ -24,22 +24,22 @@ const SHELL = [
   // known after vite build, so build-sw.mjs replaces this placeholder
   // with every hashed asset in dist/assets (immutable files). Without
   // it, Shield's model could not load offline on a fresh install.
-  '/assets/Care-BVfN8E8C.js',
-  '/assets/IncidentsPage-DtqWa2e_.js',
-  '/assets/Proof-xlcnOQBC.js',
-  '/assets/Tooltip-DITw6DTm.js',
-  '/assets/Vault-CKn1r8Do.js',
-  '/assets/browser-BPifOEE4.js',
-  '/assets/dist-3iYuHqhb.js',
-  '/assets/index-BMHsmBRh.js',
-  '/assets/index-Cr7tgZeS.css',
+  '/assets/Care-9yT1E_SG.js',
+  '/assets/IncidentsPage-BXM_4xyV.js',
+  '/assets/Proof-DeMeMfU2.js',
+  '/assets/Tooltip-C5r-sZ62.js',
+  '/assets/Vault-v0CwVfsS.js',
+  '/assets/browser-R1JokNUe.js',
+  '/assets/dist-c3nmyUVf.js',
+  '/assets/index-CE16rcI-.js',
+  '/assets/index-CVUXqivb.css',
   '/assets/manrope-cyrillic-wght-normal-Dvxsihut.woff2',
   '/assets/manrope-greek-wght-normal-DL7QRZyv.woff2',
   '/assets/manrope-latin-ext-wght-normal-Ch3YOpNY.woff2',
   '/assets/manrope-latin-wght-normal-DHIcAJRg.woff2',
   '/assets/manrope-vietnamese-wght-normal-usUDDRr7.woff2',
-  '/assets/mlModel-kQxhWatt.js',
-  '/assets/proofpack-BC9h5dX4.js',
+  '/assets/mlModel-Az_P4QDH.js',
+  '/assets/proofpack-B_Y3I2dh.js',
   '/fonts/NotoSansDevanagari-subset.ttf',
   '/fonts/NotoSansDevanagari-Bold-subset.ttf',
 ];

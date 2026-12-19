@@ -16,7 +16,7 @@
 // old idle warm in App.tsx downloaded TF.js + the 808 KB model on every
 // visit; that warm is gone — first load stays light, the first Shield
 // check loads the model on demand (the rules verdict never waits).
-export { modelWarning, vocabCoverage, decodeWeightData } from './mlModelPure';
+export { modelWarning, shieldDisplayLevel, vocabCoverage, decodeWeightData } from './mlModelPure';
 export type { ModelWarning, ShieldModel, ShieldModelJson, ShieldModelMeta } from './mlModelPure';
 import { vectorize, vocabCoverage, decodeWeightData } from './mlModelPure';
 import type { ShieldModel, ShieldModelJson } from './mlModelPure';

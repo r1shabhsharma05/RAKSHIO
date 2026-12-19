@@ -8,7 +8,8 @@ shares it.
 
 | Data | Where | Notes |
 |---|---|---|
-| Incident (amount, time, bank, UTR, fraud type, masked transcript) | `localStorage`, key `rakshio.incident.v1` | One incident per device. OTP/PIN/CVV digits are masked before storage. |
+| Incidents (amount, time, bank, UTR, fraud type, masked transcript) | `localStorage`, key `rakshio.incidents.v1` (active incident: `rakshio.active.v1`) | Multiple incidents per device. OTP/PIN/CVV digits are masked before storage. |
+| Settings, follow-ups, last Shield check | `localStorage`, keys `rakshio.settings.v1`, `rakshio.followups.v1`, `rakshio.shield-last.v1` | Language/theme choices, follow-up state, and the last Shield verdict with its score. |
 | Evidence (SMS/notes/files + SHA-256 hash chain) | IndexedDB, database `rakshio-vault` | Text is redacted before storage (OTP/PIN digits, card and Aadhaar numbers). |
 | 1930 ack number | `localStorage`, key `rakshio.ack.v1` | Saved only after the victim types it in. |
 | Bank reference number | `localStorage`, key `rakshio.bankref.v1.<incidentId>` | Saved only after the victim types it in. |
@@ -44,7 +45,9 @@ input can use Text Mode instead of the mic.
 
 ## Deletion
 
-"Saaf karein — naya incident shuru karein" on the incident card wipes the
-localStorage incident. Evidence in IndexedDB can be cleared from the
-browser's site-data settings. There is no server copy to delete — because
+Settings → Wipe deletes everything the app owns on the device: every
+`rakshio.*` localStorage key (incidents, settings, follow-ups, ack and
+bank-reference numbers, last Shield check), the IndexedDB evidence vault
+(`rakshio-vault`, deleted outright), every Cache Storage entry, and the
+service-worker registration. There is no server copy to delete — because
 there is no server.

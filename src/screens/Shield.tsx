@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@astryxdesign/core/Button';
 import { analyzeShield, type ShieldVerdict } from '../engines/shield/shield';
-import { modelWarning, type ShieldModelMeta } from '../engines/shield/mlModelPure';
+import { modelWarning, shieldDisplayLevel, type ShieldModelMeta } from '../engines/shield/mlModelPure';
 import { guideForShieldRule } from '../engines/guide/guide';
 import { useDashboard } from '../state/dashboardStore';
 import { t } from '../i18n';
@@ -59,9 +59,13 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
     runModel(text.trim());
   }
 
+  // A rules-'safe' verdict headlines as safe only when the model could
+  // actually read the message; out-of-coverage or model-disagreement
+  // shows "can't reliably assess" instead of reassuring (shieldDisplayLevel).
+  const display = verdict ? shieldDisplayLevel(verdict.level, mlScore, mlCoverage, mlMeta?.threshold ?? 0.65) : null;
   const title =
-    verdict?.level === 'danger' ? t(lang, 'shieldTitleDanger') : verdict?.level === 'suspicious' ? t(lang, 'shieldTitleSuspicious') : t(lang, 'shieldTitleSafe');
-  const verdictClass = verdict?.level === 'danger' ? 'shield-danger' : verdict?.level === 'suspicious' ? 'shield-suspicious' : 'shield-safe';
+    display === 'danger' ? t(lang, 'shieldTitleDanger') : display === 'suspicious' ? t(lang, 'shieldTitleSuspicious') : display === 'unknown' ? t(lang, 'shieldTitleUnknown') : t(lang, 'shieldTitleSafe');
+  const verdictClass = display === 'danger' ? 'shield-danger' : display === 'suspicious' ? 'shield-suspicious' : display === 'unknown' ? 'shield-unknown' : 'shield-safe';
   // Bug 1 (CRITICAL): the model must never reassure next to a rules KHATRA.
   // When it strongly disagrees with the rules — or when most of the
   // message's words are outside its English training vocab — say so
@@ -90,7 +94,7 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
           <h2>{title} (score {verdict.score})</h2>
           <p><strong>{t(lang, 'shieldCheckedMsg')}</strong> {checkedText}</p>
           {verdict.otpNote && <p className="db-shield-otpnote">{verdict.otpNote}</p>}
-          <p><strong>{t(lang, 'shieldTruth')}</strong> {verdict.truth}</p>
+          <p><strong>{t(lang, 'shieldTruth')}</strong> {display === 'unknown' ? t(lang, 'shieldTruthUnknown') : verdict.truth}</p>
           {verdict.flags.length > 0 && (
             <>
               <h3>{t(lang, 'shieldFlagsTitle')}</h3>
@@ -101,7 +105,7 @@ export function ShieldScreen({ onBack, onVerdict, onModel }: { onBack: () => voi
               </ul>
             </>
           )}
-          <p><strong>{t(lang, 'shieldAdvice')}</strong> {verdict.advice}</p>
+          <p><strong>{t(lang, 'shieldAdvice')}</strong> {display === 'unknown' ? t(lang, 'shieldAdviceUnknown') : verdict.advice}</p>
           {/* Trained TF.js model — extra signal only, rules stay the verdict. */}
           <div>
             <h3>{t(lang, 'shieldModelTitle')}</h3>

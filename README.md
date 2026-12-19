@@ -60,7 +60,10 @@ Three deadlines, each with its source, run live from the incident:
 | Inform the bank | Within **3 working days** | The bank's liability window is measured from when it is told |
 
 The clock is honest about what it does not know: if the fraud time is
-unknown, the ring says so instead of showing a fresh countdown.
+unknown, the ring says so instead of showing a fresh countdown. Each
+deadline shows its source and last-verified date in the app (the bank
+helpline numbers in the Bank Alert Kit do too) — the windows are guidance
+for acting fast, not a guarantee or a universal legal rule.
 
 ### 3. Guided action, step by step
 
@@ -97,7 +100,11 @@ suspicious SMS against 16 transparent, weighted rules — and shows exactly
 which rules fired and why. An on-device machine-learning model, trained on
 42,612 real labelled SMS and email messages, adds a second opinion. The
 rules always lead: if the model and the rules disagree, the screen says so
-plainly and tells the victim to trust the rules.
+plainly and tells the victim to trust the rules. And a message the checker
+cannot reliably read — most of its words outside the model's vocabulary,
+or the model scoring it as a scam the rules missed — never headlines as
+safe: it shows **"Can't reliably assess — verify independently"** instead.
+Uncertain is never presented as safe.
 
 ### 6. Family, with consent
 
@@ -297,10 +304,12 @@ the language victims actually speak.
   fall back to typing, and the app says so instead of failing silently.
 - The model is English-only (see above); Hinglish fraud messages are
   judged by the rules.
-- `docker compose up` and the Nginx config have not been run on the
-  development machine (no Docker there); the one-command start is
-  documented, not yet proven end to end.
-- No licence has been chosen for this repository yet.
+- `docker compose up` was verified on the author's machine (29 Nov 2026):
+  the app serves on port 3000 with no keys and no `.env` file.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
 
 ## Documentation
 

@@ -435,8 +435,8 @@ select.db-input { appearance: auto; }
 .gd-app[data-theme="dark"] .db-flow .toast-close { color: #000000; }
 .gd-app[data-theme="dark"] .db-flow .shield-danger { border-color: #f87171; }
 .gd-app[data-theme="dark"] .db-flow .shield-danger h2 { color: #f87171; }
-.gd-app[data-theme="dark"] .db-flow .shield-suspicious { border-color: #fbbf24; }
-.gd-app[data-theme="dark"] .db-flow .shield-suspicious h2 { color: #fbbf24; }
+.gd-app[data-theme="dark"] .db-flow .shield-suspicious, .gd-app[data-theme="dark"] .db-flow .shield-unknown { border-color: #fbbf24; }
+.gd-app[data-theme="dark"] .db-flow .shield-suspicious h2, .gd-app[data-theme="dark"] .db-flow .shield-unknown h2 { color: #fbbf24; }
 .gd-app[data-theme="dark"] .db-flow .shield-safe { border-color: #34d399; }
 .gd-app[data-theme="dark"] .db-flow .shield-safe h2 { color: #34d399; }
 .gd-app[data-theme="dark"] .db-flow .rk-card, .gd-app[data-theme="dark"] .db-flow .calm-card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }

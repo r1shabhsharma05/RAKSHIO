@@ -30,7 +30,7 @@ import { deadlineStatuses, formatDurationLang, orderActions } from '../engines/o
 // Home pulls them in on demand with dynamic imports, same as the lazy screens.
 import type { EvidenceRecord } from '../engines/evidence/vault';
 import { loadAck } from '../engines/ack/ack';
-import { modelWarning } from '../engines/shield/mlModelPure';
+import { modelWarning, shieldDisplayLevel } from '../engines/shield/mlModelPure';
 import { loadBankRef } from '../engines/banks/banks';
 import { formatINR, fraudTypeLabel } from '../screens/shared';
 import { STATUS_KEY } from '../state/incidents';
@@ -98,6 +98,11 @@ export function HomePage() {
     shieldLast && shieldLast.mlScore != null && shieldLast.mlCoverage != null
       ? modelWarning(shieldLast.level, shieldLast.mlScore, shieldLast.mlCoverage) === 'disagree'
       : false;
+  // Same headline rule as Shield itself: an out-of-coverage or
+  // model-disagreed 'safe' reads "can't reliably assess" here too.
+  const shieldDisplay = shieldLast
+    ? shieldDisplayLevel(shieldLast.level, shieldLast.mlScore ?? null, shieldLast.mlCoverage ?? null)
+    : null;
   const navigate = useNavigate();
   const showToast = useToast();
   const [evidence, setEvidence] = useState<EvidenceRecord[]>([]);
@@ -231,9 +236,9 @@ export function HomePage() {
         <Tile
           icon={<Check size={16} />}
           title={t(lang, 'tileShieldTitle')}
-          sub={shieldDisagree ? t(lang, 'tileShieldDisagree') : shieldLast ? `${t(lang, 'tileShieldLastPrefix')} ${t(lang, shieldLast.level === 'danger' ? 'shieldHigh' : shieldLast.level === 'suspicious' ? 'shieldSuspicious' : 'shieldSafe')}` : t(lang, 'tileShieldEmpty')}
+          sub={shieldDisagree ? t(lang, 'tileShieldDisagree') : shieldLast ? `${t(lang, 'tileShieldLastPrefix')} ${t(lang, shieldDisplay === 'danger' ? 'shieldHigh' : shieldDisplay === 'suspicious' ? 'shieldSuspicious' : shieldDisplay === 'unknown' ? 'shieldUnknown' : 'shieldSafe')}` : t(lang, 'tileShieldEmpty')}
           to="/shield"
-          ok={shieldLast?.level === 'safe' && !shieldDisagree}
+          ok={shieldDisplay === 'safe'}
         />
       </div>
 
@@ -477,7 +482,7 @@ export function HomePage() {
           <div className="db-shield-alert" role={shieldLast.level === 'danger' ? 'alert' : 'status'}>
             <MessageSquareWarning size={18} aria-hidden="true" />
             <span>
-              <strong>{shieldLast.level === 'danger' ? t(lang, 'shieldHigh') : shieldLast.level === 'suspicious' ? t(lang, 'shieldSuspicious') : t(lang, 'shieldSafe')}</strong>
+              <strong>{shieldDisplay === 'danger' ? t(lang, 'shieldHigh') : shieldDisplay === 'suspicious' ? t(lang, 'shieldSuspicious') : shieldDisplay === 'unknown' ? t(lang, 'shieldUnknown') : t(lang, 'shieldSafe')}</strong>
               <p>{t(lang, 'shieldLastCheck', { n: shieldLast.score })}{shieldLast.level === 'danger' ? ` ${t(lang, 'shieldLastCheckDanger')}` : ''}</p>
             </span>
           </div>

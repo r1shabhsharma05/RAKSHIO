@@ -70,6 +70,18 @@ export function ActionsScreen({
           </div>
         ))}
       </div>
+      {statuses.length > 0 && (
+        <p className="db-muted">
+          {statuses.map((s, i) => (
+            <span key={s.id}>
+              {i > 0 && ' · '}
+              {s.labelKey ? t(lang, s.labelKey) : s.label}:{' '}
+              <a href={s.source} target="_blank" rel="noreferrer">{new URL(s.source).hostname.replace('www.', '')}</a>
+              {' · '}{t(lang, 'sourceVerified', { date: s.checked })}
+            </span>
+          ))}
+        </p>
+      )}
 
       <h2>{t(lang, 'actionsNextTitle')}</h2>
       <div ref={cardsRef} className="card-stack">

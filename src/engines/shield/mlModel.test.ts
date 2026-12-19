@@ -8,7 +8,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as tf from '@tensorflow/tfjs';
-import { decodeWeightData, modelWarning, vocabCoverage, type ShieldModelJson } from './mlModel';
+import { decodeWeightData, modelWarning, shieldDisplayLevel, vocabCoverage, type ShieldModelJson } from './mlModel';
+import { analyzeShield } from './shield';
 import { vectorize } from '../../../ml/tokenizer.mjs';
 import { loadSplit } from '../../../ml/dataset.mjs';
 
@@ -143,5 +144,38 @@ describe('step 16: model disagreement warning', () => {
     // cut this returned 'low-coverage' instead.
     expect(modelWarning('danger', 0.52, 0.2)).toBe('disagree');
     expect(modelWarning('safe', 0.52, 0.9)).toBeNull();
+  });
+});
+
+// Fix pass (external review): a rules-'safe' verdict must not headline
+// as safe when the checker could not really read the message.
+describe('shieldDisplayLevel: uncertain is never safe', () => {
+  it('low-coverage Hinglish message the rules pass reads unknown, not safe', () => {
+    const text = 'Kal subah chai par milte hain ghar aa jana';
+    expect(analyzeShield(text).level).toBe('safe');
+    expect(vocabCoverage(text, modelJson.vocab)).toBeLessThan(0.5);
+    expect(shieldDisplayLevel('safe', 0.1, vocabCoverage(text, modelJson.vocab))).toBe('unknown');
+  });
+
+  it('well-covered benign English message still reads safe', () => {
+    const text = 'Your OTP is 482913. Do not share it with anyone.';
+    expect(analyzeShield(text).level).toBe('safe');
+    expect(vocabCoverage(text, modelJson.vocab)).toBeGreaterThanOrEqual(0.5);
+    expect(shieldDisplayLevel('safe', 0.1, vocabCoverage(text, modelJson.vocab))).toBe('safe');
+  });
+
+  it('model disagreement and not-yet-assessed both read unknown', () => {
+    expect(shieldDisplayLevel('safe', 0.9, 0.9)).toBe('unknown');
+    expect(shieldDisplayLevel('safe', null, null)).toBe('unknown');
+    expect(shieldDisplayLevel('safe', 0.1, 0.49)).toBe('unknown');
+    expect(shieldDisplayLevel('safe', 0.64, 0.5)).toBe('safe');
+  });
+
+  it('danger and suspicious are never softened by coverage', () => {
+    expect(shieldDisplayLevel('danger', 0.1, 0.1)).toBe('danger');
+    expect(shieldDisplayLevel('suspicious', null, null)).toBe('suspicious');
+    const fee = analyzeShield('I will get your money back, first send the fee');
+    expect(fee.level).toBe('danger');
+    expect(shieldDisplayLevel(fee.level, 0.1, 0.1)).toBe('danger');
   });
 });

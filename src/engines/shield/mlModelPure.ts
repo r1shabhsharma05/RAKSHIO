@@ -43,6 +43,27 @@ export function modelWarning(
   return null;
 }
 
+export type ShieldDisplayLevel = 'safe' | 'suspicious' | 'danger' | 'unknown';
+
+/** What the headline may claim. Rules danger/suspicious always lead.
+ *  A rules-'safe' verdict only headlines as safe when the model could
+ *  actually read the message: low vocab coverage (< 0.5, the same cut
+ *  modelWarning uses) or a model score at/above its scam threshold
+ *  means "can't reliably assess", never a clean bill of health.
+ *  Coverage/score null = model not loaded yet or failed — also not
+ *  assessed, so also unknown; the headline upgrades only on evidence. */
+export function shieldDisplayLevel(
+  level: 'safe' | 'suspicious' | 'danger',
+  score: number | null,
+  coverage: number | null,
+  threshold = 0.65,
+): ShieldDisplayLevel {
+  if (level !== 'safe') return level;
+  if (coverage === null || coverage < 0.5) return 'unknown';
+  if (score !== null && score >= threshold) return 'unknown';
+  return 'safe';
+}
+
 export interface ShieldModelMeta {
   dataset: string;
   datasetUrl: string;
