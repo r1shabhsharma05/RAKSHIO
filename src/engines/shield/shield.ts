@@ -51,7 +51,10 @@ const RULES: Rule[] = [
     // 'processing fee') but their English equivalents were not — "first
     // send the fee" fell through both this rule and recovery-promise.
     // Both word orders are the same "pay a fee before recovery" shape.
-    patterns: [/refund ke liye.{0,20}(fee|charge|pay|jama)/i, /(pehle|advance).{0,15}(pay|fee|jama|bhejo)/i, /processing fee/i, /(first|before).{0,15}(send|pay).{0,10}(fee|charge)/i, /(send|pay).{0,10}(fee|charge).{0,10}first/i],
+    // Step 28: window widened 10→20 — live re-test 20 Dec, "send the
+    // recovery fee" scored suspicious, not danger, because the inserted
+    // adjective broke the 10-char window between send and fee.
+    patterns: [/refund ke liye.{0,20}(fee|charge|pay|jama)/i, /(pehle|advance).{0,15}(pay|fee|jama|bhejo)/i, /processing fee/i, /(first|before).{0,15}(send|pay).{0,20}(fee|charge)/i, /(send|pay).{0,20}(fee|charge).{0,10}first/i],
     explainKey: 'shieldRuleAdvanceFee',
   },
   {

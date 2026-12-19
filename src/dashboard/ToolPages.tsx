@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useDashboard } from '../state/dashboardStore';
 import { t } from '../i18n';
 import { screenToPath } from './routes';
-import { BANKS, loadBankRef } from '../engines/banks/banks';
+import { BANKS, BANKS_CHECKED, loadBankRef } from '../engines/banks/banks';
+import { DEADLINES } from '../engines/orchestrator/deadlines.config';
 import { ActionsScreen } from '../screens/Actions';
 import { CoachScreen } from '../screens/Coach';
 import { ShieldScreen } from '../screens/Shield';
@@ -83,6 +84,7 @@ function BankHelplinePreview() {
         ))}
       </div>
       {BANKS.slice(0, 4).some((b) => b.chargeable) && <p className="db-muted">{t(lang, 'bankChargeNote')}</p>}
+      <p className="db-muted">{t(lang, 'sourceVerified', { date: BANKS_CHECKED })}</p>
       <p className="db-muted">{t(lang, 'bankPreviewNote')}</p>
     </div>
   );
@@ -118,6 +120,7 @@ export function ActionsPage() {
         what={t(lang, 'emptyActionsWhat')}
         preview={t(lang, 'emptyActionsPreview')}
         tips={[t(lang, 'emptyActionsTip1'), t(lang, 'emptyActionsTip2'), t(lang, 'emptyActionsTip3')]}
+        extra={<p className="db-muted">{t(lang, 'sourceVerified', { date: DEADLINES[0].checked })}</p>}
       />
     );
   }

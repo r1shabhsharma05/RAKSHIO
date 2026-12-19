@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeShield } from './shield';
 
-// 52-message test set: 22 danger, 15 suspicious, 15 safe.
-// Target: 90%+ (47/52). The set deliberately includes the hard cases:
+// 53-message test set: 23 danger, 15 suspicious, 15 safe.
+// Target: 90%+ (48/53). The set deliberately includes the hard cases:
 // legit bank OTP warnings ("do not share your OTP") must stay safe,
 // and a delivered-parcel message must stay safe at the courier boundary.
 const CASES: { text: string; expected: 'danger' | 'suspicious' | 'safe' }[] = [
@@ -32,6 +32,8 @@ const CASES: { text: string; expected: 'danger' | 'suspicious' | 'safe' }[] = [
   // ('paisa wapas', 'pehle ... fee'); the English shapes were missing.
   { text: 'I will get your money back, first send the fee', expected: 'danger' },
   { text: 'Send the fee first, then I will get your money back', expected: 'danger' },
+  // Step 28: live re-test variant — adjective between send and fee.
+  { text: 'I will get your money back, first send the recovery fee', expected: 'danger' },
   // suspicious (15)
   { text: 'KYC update karein, link par click karein', expected: 'suspicious' },
   { text: 'Aapne lottery jeeti hai, prize claim karne ke liye link kholein', expected: 'suspicious' },
